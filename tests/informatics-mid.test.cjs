@@ -25,10 +25,10 @@ assert.equal(fixture.teamworkSourceSet,'Teamwork MED444');assert.equal(fixture.t
 const catalog=plain(c.window.GIFT445_INFORMATICS_CATALOG);assert.deepEqual(catalog.map(g=>g.assessment),['Midterm','Final','Final']);assert.equal(catalog[0].lectures.length,5);
 for(const q of questions)assert.equal(catalog[0].lectures[q.lectureOrder-1],q.lecture);
 function load(name){const start=html.indexOf(`    function ${name}(`),end=html.indexOf('\n    }\n',start)+6;assert.ok(start>=0);vm.runInContext(html.slice(start,end),c);}
-for(const n of ['deduplicateQuestions','newestQuestionBatch','orderQuestionsNewestFirst','questionsFor','questionsForBatch'])load(n);
+for(const n of ['deduplicateQuestions','newestQuestionBatch','orderQuestionsNewestFirst','questionsFor','lectureTitlesForQuestion','lectureDisplayName','isQuestionAvailableInLecture','questionsForBatch'])load(n);
 c.QUESTION_BANK=c.deduplicateQuestions([...c.window.GIFT445_QUESTIONS,...c.window.GIFT445_SURGERY_QUESTIONS,...c.window.GIFT445_COMMUNITY_QUESTIONS,...c.window.GIFT445_INFORMATICS_QUESTIONS].filter(q=>!q.excluded));
 assert.equal(c.questionsFor('informatics').length,376);
-assert.deepEqual(Object.fromEntries(['medicine','surgery','community'].map(s=>[s,c.questionsFor(s).length])),{medicine:1424,surgery:1212,community:communityFixture.counts.selected});
+assert.deepEqual(Object.fromEntries(['medicine','surgery','community'].map(s=>[s,c.QUESTION_BANK.filter(q=>q.subjectId===s&&!q.batchOnly).length])),{medicine:1424,surgery:1212,community:communityFixture.counts.selected});
 const ordered=c.orderQuestionsNewestFirst(c.questionsFor('informatics'),'Midterm');for(let i=1;i<ordered.length;i++)assert.ok(Number(ordered[i-1].sourceBatch)>=Number(ordered[i].sourceBatch));
 const b443=c.questionsForBatch('informatics','Midterm','443');assert.equal(b443.length,40);assert.equal(b443[16].sourceLocations[0].questionNumber,null);assert.equal(b443[15].sourceLocations[0].questionNumber,16);assert.equal(b443[17].sourceLocations[0].questionNumber,18);
 const r={window:{},appState:{quiz:{answers:{},questionIds:questions.map(q=>q.id),currentIndex:0},navigation:{mode:'batch',assessment:'Midterm'}},SUBJECTS:[{id:'informatics',name:'Informatics'}],QUESTION_BANK:questions,batchDisplayName:(_,b)=>`Batch ${b}`,escapeHtml:v=>String(v??'').replace(/[&<>'"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch])),persistState:()=>{},captureAnalytics:()=>{},quizAnalyticsProperties:()=>({}),completedQuizKeys:new Set(),currentQuizKey:()=> 'test'};
@@ -53,7 +53,7 @@ const midScope=[...questions,...plain(c.window.GIFT445_INFORMATICS_FINAL_QUESTIO
 assert.match(html,/id: "informatics"[^\n]+color: "#b77900"/);assert.match(html,/subject-card\[data-subject="informatics"\][^{]+\{[^}]+#ffd54a/s);
 for(const q of questions)for(const e of q.informaticsEvidence)assert.ok(['direct','related'].includes(e.supportRole));
 // Render the actual subject route to catch template-scope errors in cards and counts.
-for(const name of ['openSubject','questionsForAssessment','batchCountLabel','questionCountLabel','isQuestionAvailableInLecture','batchDisplayName'])load(name);
+for(const name of ['openSubject','questionsForAssessment','batchCountLabel','questionCountLabel','lectureTitlesForQuestion','lectureDisplayName','isQuestionAvailableInLecture','batchDisplayName'])load(name);
 c.SUBJECTS=[{id:'medicine',name:'Medicine'},{id:'surgery',name:'Surgery'},{id:'community',name:'Community Medicine'},{id:'informatics',name:'Informatics'}];c.CYCLE_ORDER=[];c.captureAnalytics=()=>{};c.workspaceHeader=t=>t;c.escapeHtml=v=>String(v??'');c.bindWorkspaceClose=()=>{};c.persistState=()=>{};c.renderResumePanel=()=>{};c.appState={navigation:{},quiz:{answers:{}}};
 c.workspaceElement={innerHTML:'',classList:{add(){}},querySelector:()=>null,querySelectorAll:()=>[],scrollIntoView(){}};
 for(const subject of c.SUBJECTS){c.openSubject(subject.id);assert.ok(c.workspaceElement.innerHTML.includes(subject.name));if(subject.id==='informatics'){assert.match(c.workspaceElement.innerHTML,/17 questions/);assert.ok(c.workspaceElement.innerHTML.includes('data-lecture-assessment="Final"'));}}

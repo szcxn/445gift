@@ -29,7 +29,7 @@ function buildRuntime(includeGift) {
   }
 
   for (const name of [
-    'deduplicateQuestions', 'questionsFor', 'questionsForBatch', 'questionsForAssessment', 'isQuestionAvailableInLecture',
+    'deduplicateQuestions', 'questionsFor', 'questionsForBatch', 'questionsForAssessment', 'lectureTitlesForQuestion','lectureDisplayName','isQuestionAvailableInLecture',
     'renderQuestion', 'renderSourceTables', 'renderInformaticsFinalExplanation', 'renderReferenceDetails',
     'sourceAnswers', 'gradingAnswersForQuestion', 'batchDisplayName', 'newestQuestionBatch', 'isMissingSourceOption'
   ]) loadFunction(name);
@@ -95,8 +95,11 @@ test('all added questions reveal a Gift key, an individual explanation, and evid
     } else {
       assert.deepEqual(plain(after.gradingAnswersForQuestion(question)), [question.sourceAnswer], question.id);
     }
-    assert.equal(after.questionsFor(question.subjectId).includes(question), !question.batchOnly, question.id);
-    if (question.batchOnly) assert.match(feedback, /Current course topic:|outside the listed Radiology midterm lectures/, question.id);
+    const followsCatalog = ['community', 'research'].includes(question.subjectId);
+    const inPractice = (!question.batchOnly || followsCatalog && question.midtermLecturePractice)
+      && (!followsCatalog || after.isQuestionAvailableInLecture(question, question.subjectId));
+    assert.equal(after.questionsFor(question.subjectId).includes(question), Boolean(inPractice), question.id);
+    if (question.batchOnly && !inPractice) assert.match(feedback, /Current course topic:|outside the listed Radiology midterm lectures/, question.id);
   }
 
   const reflux = newQuestions.find(question => question.id === 'surgery-midterm-444-gift-q41');

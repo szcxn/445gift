@@ -37,7 +37,7 @@ for(const q of questions){
  assert.doesNotMatch(JSON.stringify(q),/download_url|storage\.googleapis\.com|\/Users\//,'Private paths or bearer URLs published');
 }
 function load(name,c=live){const a=html.indexOf(`    function ${name}(`),b=html.indexOf('\n    }\n',a)+6;assert.ok(a>=0,name);vm.runInContext(html.slice(a,b),c);}
-for(const name of ['deduplicateQuestions','questionsFor','isQuestionAvailableInLecture','questionsForAssessment','questionsForBatch','newestQuestionBatch','orderQuestionsNewestFirst','openQuestionSet','openLecture'])load(name);
+for(const name of ['deduplicateQuestions','questionsFor','lectureTitlesForQuestion','lectureDisplayName','isQuestionAvailableInLecture','questionsForAssessment','questionsForBatch','newestQuestionBatch','orderQuestionsNewestFirst','openQuestionSet','openLecture'])load(name);
 live.QUESTION_BANK=questions;live.SUBJECTS=[{id:'radiology',name:'Radiology'}];
 for(const name of ['captureAnalytics','renderQuestionSetView','persistState','renderResumePanel'])live[name]=()=>{};live.quizAnalyticsProperties=()=>({});
 assert.equal(live.deduplicateQuestions(questions).length,questions.length,'Distinct source images and original exam occurrences were merged');

@@ -9,14 +9,42 @@ assert.equal(fixture.counts.originalOccurrences,851);assert.equal(fixture.counts
 assert.ok(questions.length>400);assert.equal(questions.length,fixture.counts.selected);assert.equal(byId.size,questions.length);
 assert.deepEqual(questions.map(q=>q.id),fixture.selectedIds);assert.deepEqual(questions.map(q=>q.communitySourceIntegrity.canonicalId),fixture.selectedCanonicalIds);assert.equal(fixture.excludedIds.length+questions.length,851);
 assert.ok(fixture.excludedIds.every(id=>!questions.some(q=>q.communitySourceIntegrity.canonicalId===id)));
-assert.equal(catalog.flatMap(g=>g.lectures).length,44);
-assert.deepEqual(catalog.flatMap(g=>g.lectures),fixture.curriculum.lectures.map(l=>l.title));
+const catalogTitles=catalog.flatMap(g=>g.lectures);
+assert.equal(new Set(catalogTitles).size,catalogTitles.length);
 for(const [name,prior]of Object.entries(fixture.previousSubjects)){assert.equal(live.window[name].length,prior.count,name);assert.equal(hash(JSON.stringify(live.window[name])),prior.sha256,`${name}: existing material changed`);}
 const midTitles=new Set(catalog.filter(g=>g.assessment==='Midterm').flatMap(g=>g.lectures)),finalTitles=new Set(catalog.filter(g=>g.assessment==='Final').flatMap(g=>g.lectures));
-assert.equal(midTitles.size,30);assert.equal(finalTitles.size,14);
+const sourceMidTitles=new Set(fixture.curriculum.lectures.filter(l=>l.assessment==='Midterm').map(l=>l.title));
+const movedTheory = ['Vector borne Disease', 'Zoonotic disease and one health', 'Environmental health', 'Occupational health', 'Climate and health'];
+const newSeminars = ['Seminar: Surveillance', 'Seminar: Premarital screening & counseling', 'Seminar: School health Services', 'Seminar: Road traffic accidents'];
+assert.deepEqual([...midTitles], [
+ 'Natural history of disease and concepts of prevention and control',
+ 'Global demography concepts & population pyramid',
+ 'Principles of Epidemiology',
+ 'Determinants of Health',
+ 'Surveillance and Screening',
+ 'Prevention and control of infectious disease pandemics',
+ 'Burden of disease',
+ 'Disparities in health',
+ 'Adolescent & Child Health',
+ 'Maternal Health',
+ 'Social & Behavioral',
+ 'Sexual & Reproductive Health',
+ 'Tutorial: Demography (Rates & Population Pyramid) National Focus',
+ 'Tutorial: Principles of Epidemiology',
+ 'Tutorial: Screening',
+ 'Tutorial: Peripartum health & breastfeeding counseling',
+ ...movedTheory,
+ ...newSeminars
+]);
+assert.equal(finalTitles.size,28);
+assert.ok(!catalogTitles.includes('Introduction to Public Health and Preventive Medicine (Course introduction)'));
+for(const title of ['Mental Health','Diabetes Prevention and control','Tutorial: Smoking Cessation & Counseling']){
+ assert.ok(!midTitles.has(title),title);
+ assert.ok(finalTitles.has(title),title);
+}
 const sources=new Map(fixture.sources.map(s=>[s.id,s])),proofs=new Map(fixture.checkedPositions.map(p=>[[p.sourceId,p.unit,p.page].join('|'),p]));
 for(const q of questions){
- assert.equal(q.subjectId,'community');assert.equal(q.communityPracticeAssessment,'Midterm');assert.ok(midTitles.has(q.lecture));assert.ok(!finalTitles.has(q.lecture));
+ assert.equal(q.subjectId,'community');assert.equal(q.communityPracticeAssessment,'Midterm');assert.ok(sourceMidTitles.has(q.lecture));
  assert.deepEqual(q.sourceLocations.map(l=>l.assessment),[q.assessment]);assert.deepEqual(q.sourceLocations.map(l=>l.batch),[q.sourceBatch]);
  for(const [key,value]of Object.entries(fixture.originalQuestions[q.id]))assert.deepEqual(q[key],value,`${q.id}: original ${key} changed`);
  assert.equal(new Set(q.options.map(o=>o.id)).size,q.options.length,q.id);
@@ -37,18 +65,18 @@ for(const q of questions){
  assert.doesNotMatch(JSON.stringify(q),/download_url|storage\.googleapis\.com|\/Users\//,'Private paths or bearer URLs published');
 }
 function load(name,c=live){const a=html.indexOf(`    function ${name}(`),b=html.indexOf('\n    }\n',a)+6;assert.ok(a>=0,name);vm.runInContext(html.slice(a,b),c);}
-for(const name of ['deduplicateQuestions','questionsFor','isQuestionAvailableInLecture','questionsForAssessment','questionsForBatch','newestQuestionBatch','orderQuestionsNewestFirst','openQuestionSet','openLecture'])load(name);
+for(const name of ['deduplicateQuestions','questionsFor','lectureTitlesForQuestion','lectureDisplayName','isQuestionAvailableInLecture','questionsForAssessment','questionsForBatch','newestQuestionBatch','orderQuestionsNewestFirst','openQuestionSet','openLecture'])load(name);
 live.QUESTION_BANK=questions;live.SUBJECTS=[{id:'community',name:'Community'}];
 for(const name of ['captureAnalytics','renderQuestionSetView','persistState','renderResumePanel'])live[name]=()=>{};live.quizAnalyticsProperties=()=>({});
 assert.equal(live.deduplicateQuestions(questions).length,questions.length,'Distinct source images and original exam occurrences were merged');
-assert.equal(live.questionsForAssessment('community','Midterm').length,questions.length);assert.equal(live.questionsForAssessment('community','Final').length,0);
-for(const q of questions){live.appState={navigation:{},quiz:{questionIds:[],currentIndex:0,answers:{},flagged:[]}};live.openLecture('community',null,q.lecture);assert.ok(live.appState.quiz.questionIds.includes(q.id),q.id);assert.ok(live.questionsForBatch('community',q.assessment,q.sourceBatch).some(x=>x.id===q.id),q.id);}
+assert.deepEqual(plain(live.questionsForAssessment('community','Midterm')).map(q=>q.id),questions.filter(q=>midTitles.has(q.lecture)).map(q=>q.id));assert.equal(live.questionsForAssessment('community','Final').length,0);
+for(const q of questions){live.appState={navigation:{},quiz:{questionIds:[],currentIndex:0,answers:{},flagged:[]}};live.openLecture('community',null,q.lecture);assert.equal(live.appState.quiz.questionIds.includes(q.id),midTitles.has(q.lecture),q.id);assert.ok(live.questionsForBatch('community',q.assessment,q.sourceBatch).some(x=>x.id===q.id),q.id);}
 for(const title of finalTitles){live.appState.quiz.questionIds=[];live.openLecture('community',null,title);assert.equal(live.appState.quiz.questionIds.length,0);}
 for(const name of ['openSubject','questionCountLabel','batchCountLabel','batchDisplayName'])load(name);
 live.CYCLE_ORDER=[];live.workspaceHeader=t=>t;live.escapeHtml=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));live.bindWorkspaceClose=()=>{};
 live.workspaceElement={innerHTML:'',classList:{add(){}},querySelector:()=>null,querySelectorAll:()=>[],scrollIntoView(){}};live.openSubject('community');
 const menu=live.workspaceElement.innerHTML;assert.match(menu,/data-mode="assessment" data-assessment="Final" disabled/);assert.match(menu,/By Batch includes the complete original banks/);
-const cards=[...menu.matchAll(/<button class="route-card direct-lecture-card"[\s\S]*?<\/button>/g)].map(m=>m[0]);assert.equal(cards.length,44);
+const cards=[...menu.matchAll(/<button class="route-card direct-lecture-card"[\s\S]*?<\/button>/g)].map(m=>m[0]);assert.equal(cards.length,catalogTitles.length);
 for(const title of finalTitles){const card=cards.find(c=>c.includes(`data-lecture="${live.escapeHtml(title)}"`));assert.ok(card&&card.includes(' disabled')&&card.includes('Lecture names only'),title);}
 const renderer={appState:{navigation:{mode:'lecture',assessment:null},quiz:{answers:{},questionIds:questions.map(q=>q.id),currentIndex:0}},SUBJECTS:[{id:'community',name:'Community'}],QUESTION_BANK:questions,escapeHtml:live.escapeHtml,persistState(){},captureAnalytics(){},quizAnalyticsProperties:()=>({}),completedQuizKeys:new Set(),currentQuizKey:()=> 'community-test'};
 vm.createContext(renderer);vm.runInContext(html.slice(html.indexOf('    function renderQuestion(question,'),html.indexOf('    function questionCountLabel(')),renderer);load('batchDisplayName',renderer);
@@ -123,4 +151,51 @@ const table32=byCanonical.get('community-midterm-432-q032'),table33=byCanonical.
 assert.equal(table32.sourceTables[0].sourceElementIndex,3212);assert.deepEqual(table32.sourceTables,table33.sourceTables,'Shared screening table lost its native binding');
 assert.equal(table32.sourceTables[0].rows[1][2],'1500');assert.equal(byCanonical.get('community-midterm-432-q031')?.sourceTables.length||0,0,'Following screening table remained on preceding question');
 const table60=byCanonical.get('community-midterm-431-q060');assert.ok(table60);assert.equal(table60.sourceTables[0].sourceElementIndex,3813);assert.equal(table60.sourceTables[0].cellLayout[0][0].rowSpan,2);assert.equal(byCanonical.get('community-midterm-431-q059').sourceTables.length,0);
-console.log(`PASS: Community ${questions.length} MID-topic occurrences; ${clicks} answer clicks/revisits; 30 MID/14 names-only Final lectures; immutable original keys/labels/tables/images; strict legacy IDs; exact page/slide/paragraph evidence and previous subjects preserved.`);
+console.log(`PASS: Community ${questions.length} original reviewed occurrences; ${clicks} answer clicks/revisits; ${midTitles.size} MID/${finalTitles.size} names-only Final lectures; immutable original keys/labels/tables/images; strict legacy IDs; exact page/slide/paragraph evidence and previous subjects preserved.`);
+
+const bankStart=html.indexOf('    const QUESTION_BANK =');
+const buildBank=html.slice(bankStart,html.indexOf('\n\n',bankStart)).replace('const QUESTION_BANK','window.fullBank');
+const build=()=>{vm.runInContext(buildBank,live);return live.window.fullBank;};
+const reviewHooks=['GIFT445_REVIEW_CURRENT_COMMUNITY','GIFT445_REVIEW_COMMUNITY_MID_SEMINARS'];
+const hooks=reviewHooks.map(key=>live.window[key]);
+assert.ok(hooks.every(hook=>typeof hook==='function'),'A Community review overlay is missing');
+reviewHooks.forEach(key=>{live.window[key]=undefined;});
+const originalBank=build();
+reviewHooks.forEach((key,index)=>{live.window[key]=hooks[index];});
+const fullBank=build();
+assert.deepEqual(fullBank.map(q=>q.id),originalBank.map(q=>q.id));
+live.QUESTION_BANK=fullBank;
+live.questionById=new Map(fullBank.map(q=>[q.id,q]));
+for(const [index,q] of fullBank.entries()){
+ if(q.subjectId!=='community')continue;
+ for(const field of ['stem','options','sourceAnswer','sourceAnswerNote','sourceLocations','images','sourceTables','assessment','sourceBatch','batchOnly']){
+  assert.equal(JSON.stringify(q[field]),JSON.stringify(originalBank[index][field]),q.id+' source '+field+' changed');
+ }
+}
+for(const title of [...movedTheory,...newSeminars]){
+ live.appState={navigation:{},quiz:{questionIds:[],currentIndex:0,answers:{},flagged:[]}};
+ live.openLecture('community',null,title);
+ const rows=live.appState.quiz.questionIds.map(id=>live.questionById.get(id));
+ assert.ok(rows.length,title+': missing practice questions');
+ assert.ok(rows.every(q=>live.lectureTitlesForQuestion(q,'community').includes(title)),title);
+ assert.ok(rows.every(q=>(q.midterm444Review || q.communityReview || q.batchReview)?.explanation),title);
+ assert.ok(rows.some(q=>q.assessment==='Final') || newSeminars.includes(title),title+': no matching original Final questions');
+}
+for(const [key,ids] of Object.entries(live.window.GIFT445_ORIGINAL_BATCH_INDEX.community)){
+ const [assessment,batch]=key.split('|');
+ assert.deepEqual(plain(live.questionsForBatch('community',assessment,batch).map(q=>q.id)),plain(ids));
+}
+load('resumeNavigation');
+const active=live.questionsFor('community').find(q=>q.lecture==='Burden of disease');
+const retired=fullBank.find(q=>q.subjectId==='community'&&q.lecture==='Mental Health');
+let resumed;
+live.openCollection=(...args)=>{resumed=args;};
+live.openQuestionSet=(...args)=>{resumed=args;};
+live.appState={navigation:{subjectId:'community',mode:'lecture',lecture:retired.lecture},quiz:{questionIds:[retired.id],currentIndex:0}};
+live.resumeNavigation();
+assert.equal(resumed[1],'batch');
+assert.equal(resumed[2],retired.assessment);
+live.appState.navigation={subjectId:'community',mode:'lecture-mix',title:'Mixed Lecture Quiz'};
+live.appState.quiz.questionIds=[retired.id,active.id];
+live.resumeNavigation();
+assert.deepEqual(plain(resumed[1].map(q=>q.id)),[active.id]);

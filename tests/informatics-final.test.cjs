@@ -23,10 +23,10 @@ for(const [i,q] of final.entries()){
  for(const image of q.images)assert.ok(fs.existsSync(path.join(root,image)));
 }
 function load(name){const start=html.indexOf(`    function ${name}(`),end=html.indexOf('\n    }\n',start)+6;assert.ok(start>=0);vm.runInContext(html.slice(start,end),c);}
-for(const n of ['deduplicateQuestions','newestQuestionBatch','orderQuestionsNewestFirst','questionsFor','questionsForBatch','questionsForAssessment','gradingAnswersForQuestion'])load(n);
+for(const n of ['deduplicateQuestions','newestQuestionBatch','orderQuestionsNewestFirst','questionsFor','lectureTitlesForQuestion','lectureDisplayName','isQuestionAvailableInLecture','questionsForBatch','questionsForAssessment','gradingAnswersForQuestion'])load(n);
 c.QUESTION_BANK=c.deduplicateQuestions([...c.window.GIFT445_QUESTIONS,...c.window.GIFT445_SURGERY_QUESTIONS,...c.window.GIFT445_COMMUNITY_QUESTIONS,...mid,...final].filter(q=>!q.excluded));
 assert.equal(c.questionsFor('informatics').length,807);assert.equal(c.questionsForAssessment('informatics','Midterm').length,616);assert.equal(c.questionsForAssessment('informatics','Final').length,431);
-assert.deepEqual(Object.fromEntries(['medicine','surgery','community'].map(s=>[s,c.questionsFor(s).length])),{medicine:1424,surgery:1212,community:communityFixture.counts.selected});
+assert.deepEqual(Object.fromEntries(['medicine','surgery','community'].map(s=>[s,c.QUESTION_BANK.filter(q=>q.subjectId===s&&!q.batchOnly).length])),{medicine:1424,surgery:1212,community:communityFixture.counts.selected});
 const b436=plain(c.questionsForBatch('informatics','Final','436'));assert.equal(b436.length,31);
 for(const n of [20,21,22,23,24])assert.equal(b436.filter(q=>q.sourceLocations[0].questionNumber===n).length,2);
 for(let i=1;i<b436.length;i++)assert.ok(b436[i].referenceOrder>b436[i-1].referenceOrder);
@@ -44,7 +44,7 @@ for(const q of final)for(const option of q.options){
  if(q.informaticsReviewStatus==='deferred'){assert.match(output,/Explanation deferred/);assert.ok(!output.includes('Slide evidence:'));assert.ok(!output.includes('Explanation:'));}else assert.ok(output.includes(r.escapeHtml(q.explanation)));
  for(const b of buttons){assert.equal(b.classes.has('correct'),q.giftReview.gradingAnswers.includes(b.dataset.option));assert.equal(b.classes.has('incorrect'),!!q.giftReview.gradingAnswers.length&&option.id===b.dataset.option&&!q.giftReview.gradingAnswers.includes(b.dataset.option));}
 }
-for(const name of ['openSubject','batchCountLabel','questionCountLabel','isQuestionAvailableInLecture','batchDisplayName'])load(name);
+for(const name of ['openSubject','batchCountLabel','questionCountLabel','lectureTitlesForQuestion','lectureDisplayName','isQuestionAvailableInLecture','batchDisplayName'])load(name);
 c.SUBJECTS=[{id:'informatics',name:'Informatics'}];c.CYCLE_ORDER=[];c.captureAnalytics=()=>{};c.workspaceHeader=t=>t;c.escapeHtml=v=>String(v??'');c.bindWorkspaceClose=()=>{};c.persistState=()=>{};c.renderResumePanel=()=>{};c.appState={navigation:{},quiz:{answers:{}}};c.workspaceElement={innerHTML:'',classList:{add(){}},querySelector:()=>null,querySelectorAll:()=>[],scrollIntoView(){}};
 c.openSubject('informatics');assert.match(c.workspaceElement.innerHTML,/data-lecture-assessment="Final"/);assert.match(c.workspaceElement.innerHTML,/Waiting for Lecture Files/);assert.match(c.workspaceElement.innerHTML,/616 questions/);assert.match(c.workspaceElement.innerHTML,/431 questions/);assert.doesNotMatch(c.workspaceElement.innerHTML,/Final Lecture Files|Open original lecture/);
 console.log('PASS: 431 original Final occurrences, 240 Midterm-linked individual reviews, 191 deferred explanations, original assessment/batch/key conservation, repeated numbering, slide conflicts, images, all-choice grading, 616 Midterm practice and 4 ordered Final lecture files.');

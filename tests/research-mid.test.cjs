@@ -14,19 +14,49 @@ assert.equal(questions.length,fixture.counts.selected);assert.equal(new Set(ques
 assert.deepEqual(questions.map(q=>q.id),fixture.selectedIds);
 assert.equal(fixture.excludedIds.length+questions.length,907);
 assert.ok(fixture.excludedIds.every(id=>!questions.some(q=>q.id===id)),'Deferred Final questions leaked into public practice');
-assert.deepEqual(catalog.map(g=>g.lectures.length),[22,11,11,9]);
-assert.deepEqual(catalog.flatMap(g=>g.lectures),fixture.curriculum.lectures.map(l=>l.title));
+// Checked theory rows in the 445 Research tab on 2026-11-29. Tutorials and Final names use the existing lists.
+assert.deepEqual(catalog[0].lectures,[
+ 'AI in Research',
+ 'How to read a research paper?',
+ 'Introduction to Study Design',
+ 'Cohort Study Design',
+ 'Cross Sectional Study Design',
+ 'Case Control Study Design',
+ 'Experimental Study Design',
+ 'Qualitative Study Designs',
+ 'Selecting the Study Variables',
+ 'Measures of Disease Frequency',
+ 'Measures of Disease Effect & Impact',
+ 'Confounding',
+ 'Bias in Epidemiological Studies',
+ 'Sampling Techniques',
+ 'Ethics in health research'
+]);
+const previousTitles=(assessment,group)=>fixture.curriculum.lectures
+ .filter(lecture=>lecture.assessment===assessment&&lecture.group===group)
+ .map(lecture=>lecture.title);
+assert.deepEqual(catalog[1].lectures,previousTitles('Midterm','Tutorials'));
+assert.deepEqual(catalog[2].lectures,previousTitles('Final','Theory'));
+assert.deepEqual(catalog[3].lectures,previousTitles('Final','Tutorials'));
+assert.deepEqual(plain(live.window.GIFT445_RESEARCH_LECTURE_LABELS),{
+ 'How to read a research paper?':'Reading a paper and Interpretation elements of a paper for appraisal',
+ 'Measures of Disease Effect & Impact':'Measures of Association',
+ 'Ethics in health research':'Ethics in Research (video lecture)'
+});
 for(const [name,old] of Object.entries(fixture.previousSubjects)){
+ if(name==='GIFT445_COMMUNITY_CATALOG')continue; // Updated alongside Research and verified by its own scope test.
  assert.equal(live.window[name].length,old.count,name);
  assert.equal(hash(JSON.stringify(live.window[name])),old.sha256,`${name}: unrelated material changed`);
 }
 const midTitles=new Set(catalog.filter(g=>g.assessment==='Midterm').flatMap(g=>g.lectures));
 const finalTitles=new Set(catalog.filter(g=>g.assessment==='Final').flatMap(g=>g.lectures));
+const previousMidTitles=new Set(fixture.curriculum.lectures.filter(l=>l.inMidterm).map(l=>l.title));
+const inScope=questions.filter(q=>midTitles.has(q.lecture));
 const sources=new Map(fixture.sources.map(s=>[s.id,s]));
 const proofs=new Map(fixture.checkedPositions.map(p=>[[p.sourceId,p.unit,p.page].join('|'),p]));
 for(const q of questions){
  assert.equal(q.subjectId,'research');assert.equal(q.researchPracticeAssessment,'Midterm');
- assert.ok(midTitles.has(q.lecture),q.id);assert.ok(!finalTitles.has(q.lecture),q.id);
+ assert.ok(previousMidTitles.has(q.lecture),q.id);assert.ok(!finalTitles.has(q.lecture),q.id);
  assert.deepEqual(q.sourceLocations.map(l=>l.assessment),[q.assessment]);
  for(const [key,value] of Object.entries(fixture.originalQuestions[q.id]))assert.deepEqual(q[key],value,`${q.id}: original ${key} changed`);
  assert.equal(new Set(q.options.map(o=>o.id)).size,q.options.length,`${q.id}: button identity collides`);
@@ -50,16 +80,17 @@ for(const q of questions){
  assert.doesNotMatch(JSON.stringify(q),/download_url|storage\.googleapis\.com|\/Users\//,'Private paths or bearer download URLs were published');
 }
 function load(name,context=live){const start=html.indexOf(`    function ${name}(`),end=html.indexOf('\n    }\n',start)+6;assert.ok(start>=0,name);vm.runInContext(html.slice(start,end),context);}
-for(const name of ['deduplicateQuestions','questionsFor','isQuestionAvailableInLecture','questionsForAssessment','questionsForBatch','newestQuestionBatch','orderQuestionsNewestFirst','openQuestionSet','openLecture'])load(name);
+for(const name of ['deduplicateQuestions','questionsFor','lectureTitlesForQuestion','lectureDisplayName','isQuestionAvailableInLecture','questionsForAssessment','questionsForBatch','newestQuestionBatch','orderQuestionsNewestFirst','openQuestionSet','openLecture'])load(name);
 live.QUESTION_BANK=questions;live.SUBJECTS=[{id:'research',name:'Research'}];
 for(const name of ['captureAnalytics','renderQuestionSetView','persistState','renderResumePanel'])live[name]=()=>{};
 live.quizAnalyticsProperties=()=>({});
 assert.equal(live.deduplicateQuestions(questions).length,questions.length,'Original repeated exam occurrences must survive');
-assert.equal(live.questionsForAssessment('research','Midterm').length,questions.length);
+assert.deepEqual(plain(live.questionsForAssessment('research','Midterm').map(q=>q.id)),inScope.map(q=>q.id));
 assert.equal(live.questionsForAssessment('research','Final').length,0,'Source Final labels must not create a Final practice collection');
 for(const q of questions){
  live.appState={navigation:{},quiz:{questionIds:[],currentIndex:0,answers:{},flagged:[]}};
- live.openLecture('research',null,q.lecture);assert.ok(live.appState.quiz.questionIds.includes(q.id),q.id);
+ live.openLecture('research',null,q.lecture);
+ assert.equal(live.appState.quiz.questionIds.includes(q.id),midTitles.has(q.lecture),q.id);
  assert.ok(live.questionsForBatch('research',q.assessment,q.sourceBatch).some(item=>item.id===q.id),q.id);
 }
 for(const lecture of finalTitles){live.appState.quiz.questionIds=[];live.openLecture('research',null,lecture);assert.equal(live.appState.quiz.questionIds.length,0);}
@@ -70,17 +101,27 @@ live.openSubject('research');
 const menu=live.workspaceElement.innerHTML;
 assert.match(menu,/data-mode="assessment" data-assessment="Final" disabled/);
 const lectureCards=[...menu.matchAll(/<button class="route-card direct-lecture-card"[\s\S]*?<\/button>/g)].map(m=>m[0]);
-assert.equal(lectureCards.length,53);
+assert.equal(lectureCards.length,46);
+const aiCard=lectureCards.find(card=>card.includes('data-lecture="AI in Research"'));
+assert.ok(aiCard?.includes('disabled'),'The checked lecture should be listed when no original Gift question exists');
+for(const [key,title] of Object.entries(live.window.GIFT445_RESEARCH_LECTURE_LABELS)){
+ const aliasCard=lectureCards.find(card=>card.includes(`data-lecture="${live.escapeHtml(key)}"`));
+ assert.ok(aliasCard?.includes(live.escapeHtml(title)),key);
+}
+for(const title of previousMidTitles){
+ if(!midTitles.has(title))assert.ok(!lectureCards.some(card=>card.includes(`data-lecture="${live.escapeHtml(title)}"`)),title);
+}
 for(const title of finalTitles){const card=lectureCards.find(c=>c.includes(`data-lecture="${live.escapeHtml(title)}"`));assert.ok(card&&card.includes(' disabled')&&card.includes('Lecture names only'),title);}
 assert.match(menu,/By Batch includes the complete original banks/,'Complete batches and lecture practice must be clearly distinguished');
 const renderer={
  appState:{navigation:{mode:'lecture',assessment:null},quiz:{answers:{},questionIds:questions.map(q=>q.id),currentIndex:0}},
  SUBJECTS:[{id:'research',name:'Research'}],QUESTION_BANK:questions,
+ window:{GIFT445_RESEARCH_CATALOG:catalog,GIFT445_RESEARCH_LECTURE_LABELS:live.window.GIFT445_RESEARCH_LECTURE_LABELS},
  escapeHtml:v=>String(v??'').replace(/[&<>'"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch])),
  persistState(){},captureAnalytics(){},quizAnalyticsProperties:()=>({}),completedQuizKeys:new Set(),currentQuizKey:()=> 'research-test'
 };
 vm.createContext(renderer);vm.runInContext(html.slice(html.indexOf('    function renderQuestion(question,'),html.indexOf('    function questionCountLabel(')),renderer);
-load('batchDisplayName',renderer);
+for(const name of ['batchDisplayName','lectureTitlesForQuestion','lectureDisplayName'])load(name,renderer);
 let answerClicks=0;
 for(const q of questions){
  const usable=q.options.filter(o=>!renderer.isMissingSourceOption(o.text));
@@ -107,4 +148,4 @@ const repeatedLabel=byId.get('research-midterm-431-q022');assert.deepEqual(repea
 assert.ok(fixture.excludedIds.includes('research-final-435-q023'));assert.ok(fixture.excludedIds.includes('research-final-435-q023-o02'),'Both repeated Final-only source numbers must be accounted for and deferred');
 assert.match(html,/subjectId === "research" && assessment === "Final" \? "Lecture names only"/);
 assert.match(html,/حدثوا الصفحة بشكل دوري عشان توصلكم التحديثات/);
-console.log(`PASS: Research ${questions.length} MID-topic occurrences, ${answerClicks} answer clicks/revisits, immutable source keys/tables/media, original exam labels, ${midTitles.size} MID and ${finalTitles.size} empty Final lecture names, checked PDF/PowerPoint evidence, and unchanged existing subjects.`);
+console.log(`PASS: Research ${inScope.length} eligible occurrences from the preserved original bank, ${answerClicks} answer clicks/revisits, immutable source keys/tables/media, original exam labels, ${midTitles.size} MID and ${finalTitles.size} empty Final lecture names, checked PDF/PowerPoint evidence, and unchanged existing subjects.`);

@@ -365,8 +365,8 @@
       "sha256": "d9afcc13208384a8b3c555b1fba03e7a1f210e416bf016c85540e42f2e9fecae"
     },
     "GIFT445_COMMUNITY_CATALOG": {
-      "count": 8,
-      "sha256": "cda684bb4c5d1f6b15dbf2af76e598f8c4a1e3b104ac65f006d3c3c2b19bb85b"
+      "count": 10,
+      "sha256": "c3834aac3e6a1619170b09e7c09a07604e5fd7971bebdd2248f7e0cb2701c709"
     },
     "GIFT445_COMMUNITY_QUESTIONS": {
       "count": 635,
@@ -390,7 +390,7 @@
     },
     "GIFT445_RESEARCH_CATALOG": {
       "count": 4,
-      "sha256": "003d53c8123c4ff345cab02f23648bb179838de108445cfc5cdf2a7e65e952cc"
+      "sha256": "3351527804be0820679ad52897da56c672fa76e7a944eda691d981a23f15bacd"
     },
     "GIFT445_RESEARCH_QUESTIONS": {
       "count": 640,

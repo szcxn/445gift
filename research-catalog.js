@@ -1,18 +1,22 @@
-// Research curriculum: checked MID topics and Final lecture names only.
+// Research Midterm theory follows the checked rows on the 445 Research sheet.
+// Stable lecture keys keep saved progress and existing question links intact.
+window.GIFT445_RESEARCH_LECTURE_LABELS = {
+  "How to read a research paper?": "Reading a paper and Interpretation elements of a paper for appraisal",
+  "Measures of Disease Effect & Impact": "Measures of Association",
+  "Ethics in health research": "Ethics in Research (video lecture)"
+};
+
 window.GIFT445_RESEARCH_CATALOG = [
   {
     "block": "Research Methods",
     "assessment": "Midterm",
     "lectures": [
-      "Introduction to Research Methods",
+      "AI in Research",
       "How to read a research paper?",
-      "Ethics in health research",
-      "Selecting the Research Topic, objectives, and hypotheses",
-      "Literature Review",
       "Introduction to Study Design",
+      "Cohort Study Design",
       "Cross Sectional Study Design",
       "Case Control Study Design",
-      "Cohort Study Design",
       "Experimental Study Design",
       "Qualitative Study Designs",
       "Selecting the Study Variables",
@@ -20,12 +24,8 @@ window.GIFT445_RESEARCH_CATALOG = [
       "Measures of Disease Effect & Impact",
       "Confounding",
       "Bias in Epidemiological Studies",
-      "Writing an Introduction (Background) for Research Proposal",
-      "Tools for Data Collection Using Questionnaire & Other Tools",
       "Sampling Techniques",
-      "Sample Size Estimation",
-      "Writing Methods for Research Proposal",
-      "How to develop a research protocol?"
+      "Ethics in health research"
     ]
   },
   {

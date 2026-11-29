@@ -5,7 +5,7 @@ const live={window:{}};vm.createContext(live);
 for(const m of html.matchAll(/<script src="([^"?]+)/g))if(!["informatics-mid-445.js","informatics-444.js", "midterm-444.js", "site-content-review.js"].includes(m[1]))vm.runInContext(fs.readFileSync(path.join(root,m[1]),'utf8'),live);
 const plain=x=>JSON.parse(JSON.stringify(x));
 function load(name){const a=html.indexOf(`    function ${name}(`),b=html.indexOf('\n    }\n',a)+6;assert.ok(a>=0,name);vm.runInContext(html.slice(a,b),live);}
-for(const name of ['deduplicateQuestions','questionsFor','questionsForBatch','batchCountLabel','questionCountLabel','questionsForAssessment','isQuestionAvailableInLecture','newestQuestionBatch','orderQuestionsNewestFirst','openQuestionSet','openLecture','openCollection','openSubject','batchDisplayName'])load(name);
+for(const name of ['deduplicateQuestions','questionsFor','questionsForBatch','batchCountLabel','questionCountLabel','questionsForAssessment','lectureTitlesForQuestion','lectureDisplayName','isQuestionAvailableInLecture','newestQuestionBatch','orderQuestionsNewestFirst','openQuestionSet','openLecture','openCollection','openSubject','batchDisplayName'])load(name);
 const imported=Object.values(live.window).filter(Array.isArray).flat().filter(q=>q&&q.id&&q.subjectId&&!q.excluded);
 const before=JSON.stringify(imported);
 const start=html.indexOf('    const QUESTION_BANK ='),end=html.indexOf('\n\n',start);
@@ -13,7 +13,7 @@ vm.runInContext(html.slice(start,end).replace('const QUESTION_BANK','QUESTION_BA
 assert.equal(JSON.stringify(imported),before,'Occurrence repair must not mutate the historical import layers');
 assert.equal(new Set(live.QUESTION_BANK.map(q=>q.id)).size,live.QUESTION_BANK.length);
 const byId=new Map(live.QUESTION_BANK.map(q=>[q.id,q]));
-assert.deepEqual(Object.fromEntries(['medicine','surgery','community','informatics','research','radiology'].map(s=>[s,live.questionsFor(s).length])),{medicine:1427,surgery:1214,community:635,informatics:807,research:640,radiology:663});
+assert.deepEqual(Object.fromEntries(['medicine','surgery','community','informatics','research','radiology'].map(s=>[s,live.QUESTION_BANK.filter(q=>q.subjectId===s&&!q.batchOnly).length])),{medicine:1427,surgery:1214,community:635,informatics:807,research:640,radiology:663});
 const locations=qs=>qs.flatMap(q=>(q.sourceLocations||[]).map(l=>JSON.stringify([q.subjectId,l.assessment,l.batch,l.questionNumber,l.paragraphIndex]))).sort();
 assert.deepEqual(locations(Array.from(live.QUESTION_BANK).filter(q=>!q.batchOnly)),locations(imported),'Reviewed lecture practice source occurrences changed');
 for(const repair of fixture.repairs){

@@ -1230,13 +1230,13 @@
   <script src="surgery-midterm-reviews.js?v=20260924-hide-nutrition"></script>
   <script src="surgery-reference-overrides.js?v=20260929-reference-priority"></script>
   <script src="surgery-mid-study-review.js?v=20261020-surgery-study2"></script>
-  <script src="community-catalog.js?v=20261020-community-mid-review"></script>
+  <script src="community-catalog.js?v=20261129-exam-scope"></script>
   <script src="community-data.js?v=20261020-community-mid-review"></script>
   <script src="informatics-catalog.js?v=20261008-final-2"></script>
   <script src="informatics-data.js?v=20261010-mid-6"></script>
   <script src="informatics-final-data.js?v=20261010-final-3"></script>
   <script src="informatics-final-resources.js?v=20261008-final-2"></script>
-  <script src="research-catalog.js?v=20261020-research-mid-1"></script>
+  <script src="research-catalog.js?v=20261129-exam-scope"></script>
   <script src="research-data.js?v=20261020-research-mid-1"></script>
   <script src="radiology-catalog.js?v=20261020-radiology-mid-1"></script>
   <script src="radiology-data.js?v=20261020-radiology-mid-1"></script>
@@ -1258,12 +1258,15 @@
   <script src="medicine-mid-batch-review.js?v=1"></script>
   <script src="surgery-content-review.js?v=1"></script>
   <script src="community-batch-review.js?v=1"></script>
+  <script src="community-current-evidence.js?v=1"></script>
+  <script src="community-current-review.js?v=1"></script>
+  <script src="community-mid-seminars.js?v=1"></script>
   <script src="research-content-review.js?v=1"></script>
   <script src="radiology-content-review.js?v=1"></script>
   <script src="older-radiology-references.js?v=1"></script>
   <script src="existing-concept-references.js?v=1"></script>
   <script src="medicine-research-reference-audit.js?v=1"></script>
-  <script src="site-content-review.js?v=checked-references"></script>
+  <script src="site-content-review.js?v=20261129-exam-scope"></script>
   <script>
     const SUBJECTS = [
       { id: "medicine", name: "Medicine", code: "MED", index: "01", description: "Review the full bank or study by batch, cycle, and lecture.", color: "#087eb6" },
@@ -1478,13 +1481,33 @@
     });
 
     function questionsFor(subjectId) {
-      return QUESTION_BANK.filter(question => question.subjectId === subjectId && !question.batchOnly);
+      const followsMidtermCatalog = subjectId === "community" || subjectId === "research";
+      return QUESTION_BANK.filter(question => question.subjectId === subjectId
+        && (!question.batchOnly || followsMidtermCatalog && question.midtermLecturePractice)
+        && (!followsMidtermCatalog || isQuestionAvailableInLecture(question, subjectId)));
+    }
+
+    function lectureTitlesForQuestion(question, subjectId) {
+      const primary = question.lecture ? [question.lecture] : [];
+      if (subjectId === "informatics") return question.informaticsLectures || primary;
+      if (subjectId !== "community" && subjectId !== "research") return primary;
+      const catalog = subjectId === "community" ? window.GIFT445_COMMUNITY_CATALOG : window.GIFT445_RESEARCH_CATALOG;
+      const assigned = subjectId === "community" ? new Set([...primary, ...(question.communitySeminars || [])]) : primary;
+      return [...assigned].filter(title => catalog?.some(group => group.assessment === "Midterm" && group.lectures.includes(title)));
+    }
+
+    function lectureDisplayName(subjectId, lecture) {
+      if (subjectId === "community") return window.GIFT445_COMMUNITY_LECTURE_LABELS?.[lecture] || lecture;
+      if (subjectId === "research") return window.GIFT445_RESEARCH_LECTURE_LABELS?.[lecture] || lecture;
+      return lecture;
     }
 
     function isQuestionAvailableInLecture(question, subjectId) {
       if (subjectId === "informatics") return window.GIFT445_INFORMATICS_BANK?.isLectureQuestion(question) ?? !question.hideFromLecture;
       if (subjectId === "medicine" && question.assessment === "Final" && ["Cardiology", "Pulmonology", "Nephrology", "Gastroenterology"].includes(question.cycle)) return Boolean(question.medicineMidLecture);
-      if (subjectId === "community") return question.communityPracticeAssessment === "Midterm" || !question.communityReview && question.assessment === "Midterm";
+      if (subjectId === "community" || subjectId === "research") {
+        return lectureTitlesForQuestion(question, subjectId).length > 0;
+      }
       return subjectId !== "surgery" || !question.hideFromLecture;
     }
 
@@ -1600,8 +1623,9 @@
         : [...new Set(questions.filter(question => !question.cycle && question.lecture).map(question => question.lecture))].sort((a, b) => a.localeCompare(b));
       const lectureCount = new Set([...catalogLectures, ...questions.filter(question => question.lecture).map(question => question.lecture)]).size;
       const quizLectureCount = new Set((originalEntries || questions)
-        .filter(question => question.lecture && isQuestionAvailableInLecture(question, subjectId))
-        .map(question => `${question.cycle || ""}|${question.lecture}`)).size;
+        .filter(question => isQuestionAvailableInLecture(question, subjectId))
+        .flatMap(question => (informaticsBank && question.lecture ? [question.lecture] : lectureTitlesForQuestion(question, subjectId))
+          .map(lecture => `${question.cycle || ""}|${lecture}`))).size;
 
       captureAnalytics("subject_opened", {
         subject: subjectId,
@@ -1686,8 +1710,8 @@
                   <div class="route-grid">
                     ${group.lectures.map(lecture => {
                       const lecturePractice = informaticsBank?.lecture(originalEntries, [lecture], assessment);
-                      const count = lecturePractice ? lecturePractice.length : subjectId === "community" && assessment === "Final" ? 0 : questions.filter(question => !question.cycle && (subjectId === "informatics" ? (question.informaticsLectures || [question.lecture]).includes(lecture) : question.lecture === lecture) && isQuestionAvailableInLecture(question, subjectId)).length;
-                      return `<button class="route-card direct-lecture-card" type="button" data-lecture="${escapeHtml(lecture)}" ${informaticsBank ? `data-assessment="${assessment}"` : ""} ${count ? "" : "disabled"}><strong>${escapeHtml(lecture)}</strong><span>${count ? questionCountLabel(count) : subjectId === "research" && assessment === "Final" ? "Lecture names only" : subjectId === "radiology" && assessment === "Final" ? "Lecture names only" : subjectId === "community" && assessment === "Final" ? "Lecture names only" : "No questions from Gift"}${lecturePractice?.length ? ` · ${lecturePractice.filter(q => q.assessment === "Midterm").length} Gift Midterm · ${lecturePractice.filter(q => q.assessment === "Final").length} Gift Final` : !informaticsBank && subjectId === "informatics" && count > questions.filter(question => question.lecture === lecture).length ? ` · ${questions.filter(question => question.lecture === lecture).length} primary · ${count - questions.filter(question => question.lecture === lecture).length} shared` : ""}</span></button>`;
+                      const count = lecturePractice ? lecturePractice.length : questions.filter(question => !question.cycle && lectureTitlesForQuestion(question, subjectId).includes(lecture) && isQuestionAvailableInLecture(question, subjectId)).length;
+                      return `<button class="route-card direct-lecture-card" type="button" data-lecture="${escapeHtml(lecture)}" ${informaticsBank ? `data-assessment="${assessment}"` : ""} ${count ? "" : "disabled"}><strong>${escapeHtml(lectureDisplayName(subjectId, lecture))}</strong><span>${count ? questionCountLabel(count) : subjectId === "research" && assessment === "Final" ? "Lecture names only" : subjectId === "radiology" && assessment === "Final" ? "Lecture names only" : subjectId === "community" && assessment === "Final" ? "Lecture names only" : "No questions from Gift"}${lecturePractice?.length ? ` · ${lecturePractice.filter(q => q.assessment === "Midterm").length} Gift Midterm · ${lecturePractice.filter(q => q.assessment === "Final").length} Gift Final` : !informaticsBank && subjectId === "informatics" && count > questions.filter(question => question.lecture === lecture).length ? ` · ${questions.filter(question => question.lecture === lecture).length} primary · ${count - questions.filter(question => question.lecture === lecture).length} shared` : ""}</span></button>`;
                     }).join("")}
                   </div>
                 </section>`).join("")}
@@ -1697,7 +1721,7 @@
             <div class="route-section-head"><h3>By Lecture</h3><p>Choose a lecture for focused practice.</p></div>
             <div class="route-grid">
               ${directLectures.map(lecture => {
-                const count = questions.filter(question => !question.cycle && (subjectId === "informatics" ? (question.informaticsLectures || [question.lecture]).includes(lecture) : question.lecture === lecture) && isQuestionAvailableInLecture(question, subjectId)).length;
+                const count = questions.filter(question => !question.cycle && lectureTitlesForQuestion(question, subjectId).includes(lecture) && isQuestionAvailableInLecture(question, subjectId)).length;
                 return `<button class="route-card direct-lecture-card" type="button" data-lecture="${escapeHtml(lecture)}"><strong>${escapeHtml(lecture)}</strong><span>${questionCountLabel(count)}</span></button>`;
               }).join("")}
             </div>
@@ -1816,7 +1840,9 @@
       const subject = SUBJECTS.find(item => item.id === subjectId);
       if (!subject) return;
       const informaticsBank = subjectId === "informatics" ? window.GIFT445_INFORMATICS_BANK : null;
-      const eligible = (informaticsBank ? informaticsBank.entries(QUESTION_BANK) : questionsFor(subjectId)).filter(question => question.lecture
+      const catalog = subjectId === "community" ? window.GIFT445_COMMUNITY_CATALOG : subjectId === "research" ? window.GIFT445_RESEARCH_CATALOG : null;
+      const orderedTitles = (catalog || []).filter(group => group.assessment === "Midterm").flatMap(group => group.lectures);
+      const eligible = (informaticsBank ? informaticsBank.entries(QUESTION_BANK) : questionsFor(subjectId)).filter(question => (informaticsBank ? question.lecture : lectureTitlesForQuestion(question, subjectId).length)
         && isQuestionAvailableInLecture(question, subjectId)
         && (!cycleFilter || question.cycle === cycleFilter));
       const questions = informaticsBank ? informaticsBank.lectureEntries(eligible, eligible.map(question => question.lecture)) : eligible;
@@ -1826,13 +1852,14 @@
         const cycle = question.cycle || "General";
         if (!grouped.has(cycle)) grouped.set(cycle, new Map());
         const lectures = grouped.get(cycle);
-        const memberships = subjectId === "informatics" && !informaticsBank ? question.informaticsLectures || [question.lecture] : [question.lecture];
+        const memberships = informaticsBank ? [question.lecture] : lectureTitlesForQuestion(question, subjectId);
         memberships.forEach(lecture => {
           const current = lectures.get(lecture) || { count: 0, order: Infinity };
           current.count += 1;
           const order = subjectId === "informatics"
             ? (window.GIFT445_INFORMATICS_CATALOG || []).flatMap(group => group.lectures).indexOf(lecture) + 1
-            : Number.isInteger(question.lectureOrder) ? question.lectureOrder : Infinity;
+            : orderedTitles.length ? orderedTitles.indexOf(lecture) + 1
+              : Number.isInteger(question.lectureOrder) ? question.lectureOrder : Infinity;
           current.order = Math.min(current.order, order);
           lectures.set(lecture, current);
         });
@@ -1859,7 +1886,7 @@
                 <div class="lecture-mix-options">
                   ${lectures.map(([lecture, details]) => `<label class="lecture-mix-option">
                     <input class="lecture-mix-check" type="checkbox" data-cycle="${escapeHtml(cycle === "General" ? "" : cycle)}" data-lecture="${escapeHtml(lecture)}">
-                    <span><strong>${escapeHtml(lecture)}</strong><small>${questionCountLabel(informaticsBank ? informaticsBank.lecture(questions, [lecture]).length : details.count)}</small></span>
+                    <span><strong>${escapeHtml(lectureDisplayName(subjectId, lecture))}</strong><small>${questionCountLabel(informaticsBank ? informaticsBank.lecture(questions, [lecture]).length : details.count)}</small></span>
                   </label>`).join("")}
                 </div>
               </section>`;
@@ -1885,7 +1912,7 @@
       function selectedLectureQuestions() {
         const selected = checks.filter(check => check.checked);
         const selectedKeys = new Set(selected.map(check => `${check.dataset.cycle}|${check.dataset.lecture}`));
-        const selectedQuestions = questions.filter(question => (subjectId === "informatics" && !informaticsBank ? question.informaticsLectures || [question.lecture] : [question.lecture]).some(lecture => selectedKeys.has(`${question.cycle || ""}|${lecture}`)));
+        const selectedQuestions = questions.filter(question => (informaticsBank ? [question.lecture] : lectureTitlesForQuestion(question, subjectId)).some(lecture => selectedKeys.has(`${question.cycle || ""}|${lecture}`)));
         return { selected, selectedQuestions: informaticsBank ? informaticsBank.practice(selectedQuestions) : selectedQuestions };
       }
 
@@ -1941,13 +1968,14 @@
         const questions = bank.lectureEntries(bank.entries(QUESTION_BANK), [lecture], assessment);
         return openQuestionSet(lecture, questions, { subjectId, cycle, lecture, mode: "lecture", assessment, batch: null, title: lecture }, resume);
       }
-      const questions = questionsFor(subjectId).filter(question => (subjectId === "informatics" ? (question.informaticsLectures || [question.lecture]).includes(lecture) : question.lecture === lecture)
+      const questions = questionsFor(subjectId).filter(question => lectureTitlesForQuestion(question, subjectId).includes(lecture)
         && isQuestionAvailableInLecture(question, subjectId)
         && (!cycle || question.cycle === cycle));
       if (subjectId === "surgery" || subjectId === "medicine" || subjectId === "community" || subjectId === "informatics" || subjectId === "research" || subjectId === "radiology") {
         questions.sort((left, right) => (left.referenceOrder ?? Number.MAX_SAFE_INTEGER) - (right.referenceOrder ?? Number.MAX_SAFE_INTEGER));
       }
-      openQuestionSet(lecture, questions, { subjectId, cycle, lecture, mode: "lecture", assessment: null, batch: null, title: lecture }, resume);
+      const title = lectureDisplayName(subjectId, lecture);
+      openQuestionSet(title, questions, { subjectId, cycle, lecture, mode: "lecture", assessment: null, batch: null, title }, resume);
     }
 
     function openCycleQuestions(subjectId, cycle, resume = false, assessment = null) {
@@ -1964,8 +1992,8 @@
         return originalIds.map(id => byId.get(id)).filter(Boolean);
       }
       const matchingLocation = question => (question.sourceLocations || []).find(location => location.assessment === assessment && String(location.batch) === String(batch));
-      return questionsFor(subjectId)
-        .filter(question => matchingLocation(question))
+      return QUESTION_BANK
+        .filter(question => question.subjectId === subjectId && !question.batchOnly && matchingLocation(question))
         .sort((left, right) => {
           if (subjectId === "informatics") return matchingLocation(left).paragraphIndex - matchingLocation(right).paragraphIndex;
           const leftNumber = Number(matchingLocation(left)?.questionNumber);
@@ -1994,8 +2022,7 @@
         const bank = window.GIFT445_INFORMATICS_BANK;
         return bank.practice(bank.entries(QUESTION_BANK, assessment), preferredId);
       }
-      if (subjectId === "community") return assessment === "Final" ? [] : questionsFor(subjectId).filter(question => (question.communityPracticeAssessment || question.assessment) === assessment);
-      if (subjectId === "research") return questionsFor(subjectId).filter(question => question.researchPracticeAssessment === assessment);
+      if (subjectId === "community" || subjectId === "research") return assessment === "Midterm" ? questionsFor(subjectId) : [];
       if (subjectId === "radiology") return questionsFor(subjectId).filter(question => question.radiologyPracticeAssessment === assessment);
       if (subjectId === "informatics" && assessment === "Midterm") return questionsFor(subjectId).filter(question => question.assessment === "Midterm" || (question.informaticsPracticeScopes || []).includes("Midterm"));
       if (subjectId === "surgery") {
@@ -2718,6 +2745,21 @@
         }
       }
       if (subjectId && mode === "lecture-picker") return openLectureMixer(subjectId);
+      if ((subjectId === "community" || subjectId === "research") && (mode === "lecture" || mode === "lecture-mix")) {
+        const available = questionsFor(subjectId);
+        if (mode === "lecture" && !available.some(question => lectureTitlesForQuestion(question, subjectId).includes(lecture))) {
+          const saved = questionById.get(appState.quiz.questionIds[appState.quiz.currentIndex]);
+          const location = saved?.sourceLocations?.[0];
+          if (location?.batch) return openCollection(subjectId, "batch", location.assessment, location.batchRoute || location.batch, true);
+          return openSubject(subjectId);
+        }
+        if (mode === "lecture-mix") {
+          const availableIds = new Set(available.map(question => question.id));
+          const questions = appState.quiz.questionIds.filter(id => availableIds.has(id)).map(id => questionById.get(id));
+          if (!questions.length) return openLectureMixer(subjectId);
+          return openQuestionSet(appState.navigation.title || "Mixed Lecture Quiz", questions, appState.navigation, true);
+        }
+      }
       if (subjectId && mode === "lecture-mix" && appState.quiz.questionIds.length) return renderQuestionSetView();
       if (subjectId && ["all", "assessment", "batch"].includes(mode)) return openCollection(subjectId, mode, assessment, batch, true);
       if (subjectId && cycle && mode === "cycle") return openCycleQuestions(subjectId, cycle, true, assessment);

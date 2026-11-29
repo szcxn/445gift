@@ -35,7 +35,7 @@ for(const q of selected){
  if(review.evidence){const e=review.evidence,s=sources.get(e.pdfId);assert.ok(s);assert.equal(e.sourceSha256,s.sha256);assert.ok(e.page>0&&e.page<=s.pageCount);assert.ok(e.quote.trim());const bytes=fs.readFileSync(path.join(root,e.image));assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),e.imageSha256);}
 }
 function load(name,c=live){const start=html.indexOf(`    function ${name}(`),end=html.indexOf('\n    }\n',start)+6;assert.ok(start>=0,name);vm.runInContext(html.slice(start,end),c);}
-for(const name of ['deduplicateQuestions','questionsFor','isQuestionAvailableInLecture','newestQuestionBatch','orderQuestionsNewestFirst','openQuestionSet','openLecture','openCycleQuestions','questionsForBatch','questionsForAssessment'])load(name);
+for(const name of ['deduplicateQuestions','questionsFor','lectureTitlesForQuestion','lectureDisplayName','isQuestionAvailableInLecture','newestQuestionBatch','orderQuestionsNewestFirst','openQuestionSet','openLecture','openCycleQuestions','questionsForBatch','questionsForAssessment'])load(name);
 live.QUESTION_BANK=live.deduplicateQuestions(questions);live.SUBJECTS=[{id:'medicine',name:'Medicine'}];live.captureAnalytics=()=>{};live.quizAnalyticsProperties=()=>({});live.renderQuestionSetView=()=>{};live.persistState=()=>{};live.renderResumePanel=()=>{};
 assert.equal(live.QUESTION_BANK.length,1424,'Exam-key variants must survive duplicate filtering');
 assert.equal(live.questionsForAssessment('medicine','Midterm').length,687,'Only lecture practice is extended');

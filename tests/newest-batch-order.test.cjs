@@ -16,13 +16,13 @@ function loadFunction(name) {
  const end = html.indexOf('\n    }\n',start)+6;
  vm.runInContext(html.slice(start,end),c);
 }
-for(const name of ['deduplicateQuestions','newestQuestionBatch','orderQuestionsNewestFirst','questionsFor','isQuestionAvailableInLecture','openLecture','openCycleQuestions','questionsForBatch','questionsForAssessment','openCollection','openQuestionSet']) loadFunction(name);
+for(const name of ['deduplicateQuestions','newestQuestionBatch','orderQuestionsNewestFirst','questionsFor','lectureTitlesForQuestion','lectureDisplayName','isQuestionAvailableInLecture','openLecture','openCycleQuestions','questionsForBatch','questionsForAssessment','openCollection','openQuestionSet']) loadFunction(name);
 c.QUESTION_BANK=c.deduplicateQuestions([...c.window.GIFT445_QUESTIONS,...c.window.GIFT445_SURGERY_QUESTIONS,...c.window.GIFT445_COMMUNITY_QUESTIONS].filter(q=>!q.excluded));
 c.SUBJECTS=['medicine','surgery','community'].map(id=>({id,name:id}));
 c.captureAnalytics=()=>{};c.quizAnalyticsProperties=()=>({});c.renderQuestionSetView=()=>{};c.persistState=()=>{};c.renderResumePanel=()=>{};c.batchDisplayName=(_,b)=>`Batch ${b}`;
 const plain=value=>JSON.parse(JSON.stringify(value));
 const sortedIds=value=>Array.from(value,q=>q.id).sort();
-const counts=Object.fromEntries(c.SUBJECTS.map(s=>[s.id,c.questionsFor(s.id).length]));
+const counts=Object.fromEntries(c.SUBJECTS.map(s=>[s.id,c.QUESTION_BANK.filter(q=>q.subjectId===s.id&&!q.batchOnly).length]));
 assert.deepEqual(counts,{medicine:1424,surgery:1212,community:communityFixture.counts.selected});
 function reset() {c.appState={navigation:{},quiz:{questionIds:[],currentIndex:0,answers:{},flagged:[],mode:null}};}
 function verifySet(input,assessment=null) {
@@ -52,8 +52,8 @@ for(const subject of c.SUBJECTS) {
    reset();c.openCycleQuestions(subject.id,cycle,false,assessment);const shown=Array.from(c.appState.quiz.questionIds,id=>c.QUESTION_BANK.find(q=>q.id===id));verifySet(shown,assessment);assert.deepEqual(sortedIds(subset),plain(c.appState.quiz.questionIds).sort());checkedSets++;
   }
  }
- for(const lecture of new Set(questions.map(q=>q.lecture).filter(Boolean))) {
-  const set=questions.filter(q=>q.lecture===lecture && c.isQuestionAvailableInLecture(q,subject.id));if(!set.length)continue;
+ for(const lecture of new Set(questions.flatMap(q=>c.lectureTitlesForQuestion(q,subject.id)))) {
+  const set=questions.filter(q=>c.lectureTitlesForQuestion(q,subject.id).includes(lecture) && c.isQuestionAvailableInLecture(q,subject.id));if(!set.length)continue;
   verifySet(set);checkedSets++;reset();c.openLecture(subject.id,null,lecture);
   const shown=Array.from(c.appState.quiz.questionIds,id=>c.QUESTION_BANK.find(q=>q.id===id));verifySet(shown);assert.deepEqual(sortedIds(set),plain(c.appState.quiz.questionIds).sort());
  }

@@ -1,10 +1,9 @@
-// Community curriculum: MID practice and Final lecture names only.
+// Community exam coverage from the checked 2026–2027 course schedule.
 window.GIFT445_COMMUNITY_CATALOG = [
   {
     "block": "Foundations of Community Medicine",
     "assessment": "Midterm",
     "lectures": [
-      "Introduction to Public Health and Preventive Medicine (Course introduction)",
       "Natural history of disease and concepts of prevention and control",
       "Global demography concepts & population pyramid",
       "Principles of Epidemiology",
@@ -19,31 +18,9 @@ window.GIFT445_COMMUNITY_CATALOG = [
     "block": "Population Health",
     "assessment": "Midterm",
     "lectures": [
-      "Mental Health",
       "Adolescent & Child Health",
-      "Maternal Health"
-    ]
-  },
-  {
-    "block": "Behavior, Prevention and Policy",
-    "assessment": "Midterm",
-    "lectures": [
+      "Maternal Health",
       "Social & Behavioral",
-      "Tobacco and vaping use",
-      "Substance Use",
-      "Introduction to health policy",
-      "Health Education & Counseling"
-    ]
-  },
-  {
-    "block": "Prevention and Control",
-    "assessment": "Midterm",
-    "lectures": [
-      "CVD: Prevention & Control",
-      "Lifestyle Medicine (Modifiable Risk Factors)",
-      "Diabetes Prevention and control",
-      "Prevention & Control I & II",
-      "Communicable respiratory Disease",
       "Sexual & Reproductive Health"
     ]
   },
@@ -54,24 +31,54 @@ window.GIFT445_COMMUNITY_CATALOG = [
       "Tutorial: Demography (Rates & Population Pyramid) National Focus",
       "Tutorial: Principles of Epidemiology",
       "Tutorial: Screening",
-      "Tutorial: Smoking Cessation & Counseling",
-      "Tutorial: Peripartum health & breastfeeding counseling",
-      "Tutorial: Lifestyle Medicine",
-      "Tutorial: Counseling Chronic Diseases"
+      "Tutorial: Peripartum health & breastfeeding counseling"
+    ]
+  },
+  {
+    "block": "Communicable and Environmental Health",
+    "assessment": "Midterm",
+    "lectures": [
+      "Vector borne Disease",
+      "Zoonotic disease and one health",
+      "Environmental health",
+      "Occupational health",
+      "Climate and health"
+    ]
+  },
+  {
+    "block": "Seminars",
+    "assessment": "Midterm",
+    "lectures": [
+      "Seminar: Surveillance",
+      "Seminar: Premarital screening & counseling",
+      "Seminar: School health Services",
+      "Seminar: Road traffic accidents"
+    ]
+  },
+  {
+    "block": "Behavior, Prevention and Policy",
+    "assessment": "Final",
+    "lectures": [
+      "Mental Health",
+      "Tobacco and vaping use",
+      "Substance Use",
+      "Introduction to health policy",
+      "Health Education & Counseling",
+      "CVD: Prevention & Control",
+      "Lifestyle Medicine (Modifiable Risk Factors)",
+      "Diabetes Prevention and control",
+      "Prevention & Control I",
+      "Communicable respiratory Disease",
+      "Prevention & Control II"
     ]
   },
   {
     "block": "Communicable and Environmental Health",
     "assessment": "Final",
     "lectures": [
-      "Vector borne Disease",
-      "Zoonotic disease and one health",
-      "Food borne diseases",
-      "Environmental health",
+      "Foodborne diseases",
       "Outbreak investigation",
-      "Occupational health",
-      "Climate and health",
-      "Health related injuries"
+      "Heat related injuries"
     ]
   },
   {
@@ -79,7 +86,7 @@ window.GIFT445_COMMUNITY_CATALOG = [
     "assessment": "Final",
     "lectures": [
       "Public health communication",
-      "Cancer: Prevention & control",
+      "Cancer prevention and control",
       "National & Global Health Policies & Regulations"
     ]
   },
@@ -89,7 +96,27 @@ window.GIFT445_COMMUNITY_CATALOG = [
     "lectures": [
       "Tutorial: Outbreak investigation",
       "Tutorial: Travel medicine counseling",
-      "Tutorial: Counselling Cancer"
+      "Tutorial: Counselling Cancer",
+      "Tutorial: Smoking Cessation & Counseling",
+      "Tutorial: Lifestyle Medicine",
+      "Tutorial: Counseling Chronic Diseases"
+    ]
+  },
+  {
+    "block": "Seminars",
+    "assessment": "Final",
+    "lectures": [
+      "Seminar: Substance use",
+      "Seminar: Geriatrics Health",
+      "Seminar: HIV & AIDS",
+      "Seminar: Mass Gathering/Disaster Medicine",
+      "Seminar: Global Health Organization"
     ]
   }
 ];
+
+window.GIFT445_COMMUNITY_LECTURE_LABELS = {
+  "Social & Behavioral": "Social and Behavioral Theories",
+  "Vector borne Disease": "Vector borne disease",
+  "Environmental health": "Environmental Health"
+};

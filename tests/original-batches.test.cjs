@@ -3,12 +3,12 @@ const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'ind
 // New PDF imports are checked separately from the original bank snapshot.
 for(const m of html.matchAll(/<script src="([^"?]+)/g))if(!["informatics-mid-445.js","informatics-444.js","midterm-444.js","site-content-review.js"].includes(m[1]))vm.runInContext(fs.readFileSync(path.join(root,m[1]),'utf8'),c);
 function load(name){const a=html.indexOf(`    function ${name}(`),b=html.indexOf('\n    }\n',a)+6;assert.ok(a>=0,name);vm.runInContext(html.slice(a,b),c);}
-for(const n of ['deduplicateQuestions','questionsFor','questionsForBatch','questionsForAssessment','isQuestionAvailableInLecture','newestQuestionBatch','orderQuestionsNewestFirst','openQuestionSet','openCollection','batchDisplayName'])load(n);
+for(const n of ['deduplicateQuestions','questionsFor','questionsForBatch','questionsForAssessment','lectureTitlesForQuestion','lectureDisplayName','isQuestionAvailableInLecture','newestQuestionBatch','orderQuestionsNewestFirst','openQuestionSet','openCollection','batchDisplayName'])load(n);
 const start=html.indexOf('    const QUESTION_BANK ='),end=html.indexOf('\n\n',start);vm.runInContext(html.slice(start,end).replace('const QUESTION_BANK','QUESTION_BANK'),c);
 const plain=v=>JSON.parse(JSON.stringify(v)),hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const canonical=v=>v===null?'null':Array.isArray(v)?'['+v.map(canonical).join(', ')+']':typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+': '+canonical(v[k])).join(', ')+'}':JSON.stringify(v);
 const byId=new Map(c.QUESTION_BANK.map(q=>[q.id,q]));assert.equal(byId.size,c.QUESTION_BANK.length);assert.equal(c.QUESTION_BANK.filter(q=>q.batchOnly).length,fixture.additionalBatchRecords);
-assert.deepEqual(Object.fromEntries(Object.keys(fixture.counts).map(s=>[s,c.questionsFor(s).map(q=>q.id).length])),{research:640,radiology:663,community:635,informatics:807,medicine:1427,surgery:1214});
+assert.deepEqual(Object.fromEntries(Object.keys(fixture.counts).map(s=>[s,c.QUESTION_BANK.filter(q=>q.subjectId===s&&!q.batchOnly).length])),{research:640,radiology:663,community:635,informatics:807,medicine:1427,surgery:1214});
 assert.deepEqual(Array.from(c.QUESTION_BANK).filter(q=>!q.batchOnly).map(q=>q.id).sort(),fixture.studyIds.slice().sort(),'Lecture study IDs changed while restoring original batches');
 let checkedSets=0,total=0;
 c.SUBJECTS=Object.keys(fixture.counts).map(id=>({id,name:id}));for(const n of ['captureAnalytics','persistState','renderQuestionSetView','renderResumePanel'])c[n]=()=>{};c.quizAnalyticsProperties=()=>({});

@@ -42,7 +42,9 @@
       window.GIFT445_REVIEW_RADIOLOGY_CONTENT,
       window.GIFT445_ADD_RADIOLOGY_REFERENCES,
       window.GIFT445_ADD_EXISTING_CONCEPT_REFERENCES,
-      window.GIFT445_APPLY_CHECKED_REFERENCES
+      window.GIFT445_APPLY_CHECKED_REFERENCES,
+      window.GIFT445_REVIEW_CURRENT_COMMUNITY,
+      window.GIFT445_REVIEW_COMMUNITY_MID_SEMINARS
     ];
     const reviewed = reviews.filter(Boolean).reduce((questions, review) => review(questions), bank);
     changedOptions.clear();
