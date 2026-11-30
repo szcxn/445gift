@@ -1246,7 +1246,7 @@
   <script src="medicine-native-repairs.js?v=1"></script>
   <script src="mid-slide-evidence.js?v=20261104-mid-sources-1"></script>
   <script src="medicine-445-evidence.js?v=20261112-2"></script>
-  <script src="study-tracking.js?v=restored-choices"></script>
+  <script src="study-tracking.js?v=reset-mistakes"></script>
   <script src="informatics-final-review.js?v=20261114-batch-444"></script>
   <script src="informatics-source-repeats.js?v=20261112-1"></script>
   <script src="informatics-mid-445.js?v=20261113-lecture-scope"></script>
@@ -1354,11 +1354,13 @@
     const questionById = new Map(QUESTION_BANK.map(question => [question.id, question]));
     const completedQuizKeys = new Set();
     let appState = loadSavedState();
+    let mistakeResetId = studyTracking.getResetId();
     let mistakeHistory = studyTracking.loadHistory();
     let mistakeReview = loadSavedMistakeReview();
     let mistakeFilters = null;
     let mistakeSavingAvailable = true;
     let pendingMistakeWrites = 0;
+    let mistakeResetPending = false;
 
     function captureAnalytics(eventName, properties = {}) {
       if (!window.posthog?.capture) return;
@@ -2452,6 +2454,7 @@
     }
 
     function importSavedMistakes() {
+      if (mistakeResetId) return;
       const updates = [];
       for (const [id, answer] of Object.entries(appState.quiz.firstAnswers)) {
         const question = questionById.get(id);
@@ -2468,9 +2471,10 @@
 
     function commitMistakes(updates) {
       pendingMistakeWrites += 1;
-      Promise.resolve(studyTracking.commitHistory(updates)).then(saved => {
+      Promise.resolve(studyTracking.commitHistory(updates, mistakeResetId)).then(saved => {
         pendingMistakeWrites -= 1;
         mistakeSavingAvailable = mistakeSavingAvailable && saved;
+        if (syncMistakeReset()) return;
         if (!pendingMistakeWrites && mistakeSavingAvailable) mistakeHistory = studyTracking.loadHistory();
         renderMistakesPanel();
         if (workspaceElement.querySelector(".mistakes-filters")) renderMistakesView();
@@ -2478,6 +2482,7 @@
     }
 
     function updateMistake(question, correct, retry = false) {
+      if (!retry) syncMistakeReset();
       const now = Date.now();
       if (!studyTracking.record(mistakeHistory, question.id, correct, retry, now)) return;
       commitMistakes([{ id: question.id, correct, retry, now }]);
@@ -2570,6 +2575,32 @@
       renderMistakesView(true);
     }
 
+    function syncMistakeReset() {
+      const current = studyTracking.getResetId();
+      if (current === mistakeResetId) return false;
+      mistakeResetId = current;
+      mistakeHistory = studyTracking.loadHistory(current);
+      mistakeReview = loadSavedMistakeReview();
+      renderMistakesPanel();
+      if (workspaceElement.querySelector(".mistake-practice, .mistakes-filters")) showMistakes();
+      return true;
+    }
+
+    async function clearAllMistakes() {
+      if (mistakeResetPending || syncMistakeReset()) return;
+      if (!window.confirm("Clear all saved mistakes and retry results? Your regular quiz progress stays saved.")) return;
+      mistakeResetPending = true;
+      const saved = await studyTracking.resetMistakes();
+      mistakeResetPending = false;
+      if (!saved) {
+        window.alert("Could not clear saved mistakes. Please try again when local saving is available.");
+        return;
+      }
+      mistakeSavingAvailable = true;
+      syncMistakeReset();
+      workspaceElement.querySelector('[data-filter="status"]')?.focus({ preventScroll: true });
+    }
+
     function renderMistakesView(scroll = false, focusFilter = null) {
       const filter = mistakeFilters;
       const all = availableMistakes(filter.scope);
@@ -2606,6 +2637,7 @@
           <p class="mistakes-note">${questionCountLabel(filtered.length)}</p>
           ${filter.scope ? '<button type="button" class="text-button" data-action="all-mistakes">All saved mistakes</button>' : ""}
           ${!filter.scope && savedRetryQuestions.length ? `<button type="button" class="text-button" data-action="continue-retry">${retryLabel}</button>` : ""}
+          ${!filter.scope && (Object.keys(mistakeHistory).length || mistakeReview) ? '<button type="button" class="text-button" data-action="clear-mistakes">Clear all mistakes</button>' : ""}
           ${filtered.length ? '<button type="button" class="primary-button" data-action="start-retry">Practice these questions</button>' : ""}
         </div>
         ${visibleRows.length ? `
@@ -2637,35 +2669,38 @@
       });
       workspaceElement.querySelector('[data-action="all-mistakes"]')?.addEventListener("click", () => showMistakes());
       workspaceElement.querySelector('[data-action="continue-retry"]')?.addEventListener("click", () => renderMistakeReview(true));
+      workspaceElement.querySelector('[data-action="clear-mistakes"]')?.addEventListener("click", clearAllMistakes);
       workspaceElement.querySelector('[data-action="start-retry"]')?.addEventListener("click", () => startMistakeReview(filtered.map(row => row.question.id)));
       if (focusFilter) workspaceElement.querySelector(`[data-filter="${focusFilter}"]`)?.focus();
       if (scroll) workspaceElement.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function startMistakeReview(ids) {
-      if (!ids.length) return;
+      if (!ids.length || syncMistakeReset()) return;
       mistakeReview = { ids: [...new Set(ids)], index: 0, answers: studyTracking.answerMap(), optionLayoutVersion: OPTION_LAYOUT_VERSION };
-      if (!studyTracking.saveReview(mistakeReview)) mistakeSavingAvailable = false;
+      if (!studyTracking.saveReview(mistakeReview, mistakeResetId)) mistakeSavingAvailable = false;
       renderMistakeReview(true);
     }
 
     function goToMistakeQuestion(index) {
-      if (!mistakeReview || index < 0 || index >= mistakeReview.ids.length) return;
+      if (syncMistakeReset() || !mistakeReview || index < 0 || index >= mistakeReview.ids.length) return;
       mistakeReview.index = index;
-      if (!studyTracking.saveReview(mistakeReview)) mistakeSavingAvailable = false;
+      if (!studyTracking.saveReview(mistakeReview, mistakeResetId)) mistakeSavingAvailable = false;
       renderMistakeReview(true);
     }
 
     function recordMistakeRetry(question, optionId) {
+      if (syncMistakeReset() || !mistakeReview) return;
       const { options, correct } = quizScoreGrading(question);
       if (!options.has(optionId) || mistakeReview.answers[question.id] || !correct.size) return;
       mistakeReview.answers[question.id] = optionId;
       updateMistake(question, correct.has(optionId), true);
-      if (!studyTracking.saveReview(mistakeReview)) mistakeSavingAvailable = false;
+      if (!studyTracking.saveReview(mistakeReview, mistakeResetId)) mistakeSavingAvailable = false;
       renderMistakeReview(false, true);
     }
 
     function renderMistakeReview(scroll = false, revealResult = false) {
+      if (syncMistakeReset()) return;
       const ids = mistakeReview?.ids.filter(id => {
         const question = questionById.get(id);
         return question && quizScoreGrading(question).correct.size;
@@ -2689,6 +2724,7 @@
             <button class="primary-button" type="button" data-action="next" ${index === questions.length - 1 ? "disabled" : ""}>Next</button>
           </div>
         </div>
+        <button class="text-button" type="button" data-action="clear-mistakes">Clear all mistakes</button>
         <div class="quiz-result-slot" aria-live="polite"></div>
         <div class="question-list mistake-practice">${renderQuestion(question, index, questions.length, selected)}</div>
         ${selected ? `<p class="mistake-practice-feedback" role="status" tabindex="-1">${correct ? "Correct on retry. Marked mastered." : "Still to practice. This question stays in your review list."}</p>` : ""}
@@ -2699,6 +2735,7 @@
         if (!mistakeFilters) showMistakes();
         else renderMistakesView(true);
       });
+      workspaceElement.querySelector('[data-action="clear-mistakes"]').addEventListener("click", clearAllMistakes);
       workspaceElement.querySelector('[data-action="previous"]').addEventListener("click", () => goToMistakeQuestion(index - 1));
       workspaceElement.querySelector('[data-action="next"]').addEventListener("click", () => goToMistakeQuestion(index + 1));
       workspaceElement.querySelectorAll(".option-button").forEach(button => {
@@ -2783,12 +2820,13 @@
     renderMistakesPanel();
     window.addEventListener("pagehide", persistState);
     window.addEventListener("storage", event => {
-      if ((event.key === studyTracking.HISTORY_KEY || event.key === null) && !pendingMistakeWrites) {
+      if (event.key === studyTracking.RESET_KEY || event.key === null) syncMistakeReset();
+      if ((event.key === studyTracking.historyKey(mistakeResetId) || event.key === null) && !pendingMistakeWrites) {
         mistakeHistory = studyTracking.loadHistory();
         renderMistakesPanel();
         if (workspaceElement.querySelector(".mistakes-filters")) renderMistakesView();
       }
-      if ((event.key === studyTracking.REVIEW_KEY || event.key === null) && !workspaceElement.querySelector(".mistake-practice")) {
+      if ((event.key === studyTracking.reviewKey(mistakeResetId) || event.key === null) && !workspaceElement.querySelector(".mistake-practice")) {
         mistakeReview = loadSavedMistakeReview();
         if (workspaceElement.querySelector(".mistakes-filters")) renderMistakesView();
       }

@@ -13,7 +13,8 @@ function boot(storage = new Map(), locks) {
     navigator: { locks },
     localStorage: {
       getItem: key => storage.get(key) ?? null,
-      setItem: (key, value) => storage.set(key, value)
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: key => storage.delete(key)
     }
   };
   vm.runInNewContext(code, context);
@@ -71,4 +72,63 @@ test('mistake counts merge across two tabs and mastery persists independently fr
   assert.equal(storage.get('gift445-progress-v1'), 'existing normal progress');
   await a.commitHistory([{id:'q1', correct:false, retry:true, now:6}]);
   assert.deepEqual(copy(reloaded.loadHistory().q1), {misses:3,retries:2,mastered:false,lastMissedAt:6});
+});
+
+test('clearing mistakes removes mastery and the saved retry, blocks old writes, and preserves quiz progress', async () => {
+  const progressKey = 'gift445-progress-v1';
+  const storage = new Map([[progressKey, 'normal quiz progress']]);
+  let queue = Promise.resolve();
+  const locks = {request: (_, action) => (queue = queue.then(action))};
+  const studyTracking = boot(storage, locks);
+  const otherTab = boot(storage, locks);
+  await studyTracking.commitHistory([
+    {id:'q2', correct:false, now:1},
+    {id:'q1', correct:false, now:2},
+    {id:'q2', correct:true, retry:true, now:3}
+  ]);
+  studyTracking.saveReview({ids:['q2','q1'], index:1, answers:{q2:'A',q1:'B'}, optionLayoutVersion:1});
+  const previous = otherTab.getResetId();
+  const staleReview = otherTab.loadReview();
+  assert.equal(studyTracking.loadHistory().q2.mastered, true);
+  const oldHistoryKey = otherTab.historyKey(previous);
+  const oldReviewKey = otherTab.reviewKey(previous);
+  const oldHistory = storage.get(oldHistoryKey);
+  const oldRetry = storage.get(oldReviewKey);
+
+  const cleared = studyTracking.resetMistakes();
+  const queued = otherTab.commitHistory([{id:'q1', correct:false, retry:true, now:4}], previous);
+  assert.equal(await cleared, true);
+  await queued;
+  otherTab.saveReview(staleReview, previous);
+  assert.equal(storage.has(oldHistoryKey), false);
+  assert.equal(storage.has(oldReviewKey), false);
+
+  // A tab opened before the website update can still write to the old storage keys.
+  storage.set(oldHistoryKey, oldHistory);
+  storage.set(oldReviewKey, oldRetry);
+  const reloaded = boot(storage, locks);
+  await reloaded.commitHistory([{id:'q2', correct:false, now:5, seed:true}]);
+  assert.deepEqual(copy(reloaded.loadHistory()), {});
+  assert.equal(reloaded.loadReview(), null);
+  assert.equal(storage.get(progressKey), 'normal quiz progress');
+
+  await reloaded.commitHistory([{id:'fresh', correct:false, now:6}]);
+  reloaded.saveReview({ids:['fresh'], index:0, answers:{}});
+  assert.deepEqual(copy(reloaded.loadHistory().fresh), {misses:1,retries:0,mastered:false,lastMissedAt:6});
+  assert.deepEqual(copy(reloaded.loadReview().ids), ['fresh']);
+  assert.equal(await reloaded.resetMistakes(), true);
+  assert.deepEqual(copy(boot(storage).loadHistory()), {});
+  assert.equal(boot(storage).loadReview(), null);
+});
+
+test('a failed clear keeps the existing mistakes and retry together', async () => {
+  const storage = new Map();
+  const tracking = boot(storage);
+  await tracking.commitHistory([{id:'q1', correct:false, now:1}]);
+  tracking.saveReview({ids:['q1'], index:0, answers:{}});
+  storage.set = () => { throw new Error('storage unavailable'); };
+
+  assert.equal(await tracking.resetMistakes(), false);
+  assert.equal(tracking.loadHistory().q1.misses, 1);
+  assert.deepEqual(copy(tracking.loadReview().ids), ['q1']);
 });
