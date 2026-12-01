@@ -1154,9 +1154,10 @@
     <aside class="site-updates" lang="ar" dir="rtl" aria-labelledby="site-updates-title">
       <div class="site-updates-head">
         <span class="site-updates-label" id="site-updates-title">آخر التحديثات</span>
-        <time datetime="2026-11-20">٢٠ نوفمبر ٢٠٢٦</time>
+        <time datetime="2026-12-01">١ ديسمبر ٢٠٢٦</time>
       </div>
-      <p><strong>أحدث تحديث:</strong> إضافة دفعة ٤٤٤ لجميع المواد.</p>
+      <p><strong>أحدث تحديث:</strong> إضافة أسئلة اختبار إعادة الميد لمادة الباطنة لدفعة ٤٤٤.</p>
+      <p><strong>تحديث سابق:</strong> إضافة دفعة ٤٤٤ لجميع المواد.</p>
       <p><strong>تحديث سابق:</strong> إضافة ميزة مراجعة الأخطاء وعرض النتائج بعد إكمال الحل، وتجديد مراجع ميد ميديسن، ومراجعة أسئلة فاينل الإنفورماتكس وإرفاق المراجع المتاحة.</p>
       <p><strong>تحديث سابق:</strong> إضافة مادتي الراديولوجي والريسيرش: أسئلة الميد مرتبة حسب المحاضرات، مع شروح واضحة والاستدلال بالمحاضرات عند توفر الدليل، والحفاظ على إجابات القيفت الأصلية.</p>
       <p><strong>تحديث سابق:</strong> تطوير ضخم لشروح إجابات الباطنة والسيرجري للميد: عرض أبسط وأوضح للإجابة والشرح، مع الاستدلال بالسلايدات عند توفر الدليل، وتوضيح الإجابات المختلف عليها، والحفاظ على مفتاح القيفت الأصلي.</p>
@@ -1243,6 +1244,7 @@
   <script src="batch-source-repairs.js?v=20261020-batch-audit-1"></script>
   <script src="original-batches.js?v=20261020-complete-batches-1"></script>
   <script src="midterm-444.js?v=medicine-evidence"></script>
+  <script src="medicine-midterm-resit-444.js?v=1"></script>
   <script src="medicine-native-repairs.js?v=1"></script>
   <script src="mid-slide-evidence.js?v=20261104-mid-sources-1"></script>
   <script src="medicine-445-evidence.js?v=20261112-2"></script>
@@ -1299,7 +1301,8 @@
       ...(window.GIFT445_INFORMATICS_FINAL_QUESTIONS || []),
       ...(window.GIFT445_RESEARCH_QUESTIONS || []),
       ...(window.GIFT445_RADIOLOGY_QUESTIONS || []),
-      ...(window.GIFT445_MIDTERM_444_QUESTIONS || [])
+      ...(window.GIFT445_MIDTERM_444_QUESTIONS || []),
+      ...(window.GIFT445_MEDICINE_RESIT_444_QUESTIONS || [])
     ].filter(question => !question.excluded)))))))));
 
     function deduplicateQuestions(questions) {
@@ -1663,7 +1666,7 @@
             <div class="batch-panel" id="batch-list" hidden>
               <p class="source-note">By Batch includes the complete original banks. By Lecture includes questions linked to each lecture. Original missing text and blank Gift keys are shown as recorded.</p>
               <div class="route-grid">
-              ${batches.map(({ assessment, batch }) => `<button class="route-card batch-card" type="button" data-assessment="${escapeHtml(assessment)}" data-batch="${escapeHtml(batch)}" ${questionsForBatch(subjectId, assessment, batch).length ? "" : "disabled"}><strong>${escapeHtml(batchDisplayName(subjectId, batch))} · ${escapeHtml(assessment)}</strong><span>${escapeHtml(batchCountLabel(subjectId, assessment, batch))}</span></button>`).join("")}
+              ${batches.map(({ assessment, batch }) => `<button class="route-card batch-card" type="button" data-assessment="${escapeHtml(assessment)}" data-batch="${escapeHtml(batch)}" ${questionsForBatch(subjectId, assessment, batch).length ? "" : "disabled"}><strong>${escapeHtml(batchDisplayName(subjectId, batch, assessment))}</strong><span>${escapeHtml(batchCountLabel(subjectId, assessment, batch))}</span></button>`).join("")}
             </div></div>
           </section>` : lectureCatalog.length ? `
           <section class="route-section">
@@ -2045,7 +2048,7 @@
         title = `All ${assessment} Questions`;
       } else if (mode === "batch") {
         questions = questionsForBatch(subjectId, assessment, batch);
-        title = `${batchDisplayName(subjectId, batch)} · ${assessment}`;
+        title = batchDisplayName(subjectId, batch, assessment);
       }
       openQuestionSet(title, questions, { subjectId, cycle: null, lecture: null, mode, assessment, batch, title }, resume);
     }
@@ -2172,7 +2175,9 @@
         ? appState.navigation.batch || question.sourceBatch
         : newestBatch > 0 ? String(newestBatch) : question.sourceBatch;
       const examLabel = question.subjectId === "medicine" || question.surgeryReview ? [...new Set(sourceLocations.map(location => question.surgeryReview ? location.originalAssessment || location.assessment : location.assessment).filter(Boolean))].join(" / ") || question.assessment : question.assessment;
-      const questionMeta = question.midterm444Review
+      const questionMeta = question.subjectId === "medicine" && sourceLocations[0]?.batchRoute === "444-resit"
+        ? [batchDisplayName(question.subjectId, sourceLocations[0].batchRoute), question.cycle].join(" · ")
+        : question.midterm444Review
         ? ["Midterm", "Gift 444", question.lecture].filter(Boolean).join(" · ")
         : question.surgeryReview || question.researchReview || question.radiologyReview || question.communityReview
         ? [examLabel, displayedBatch ? `Batch ${displayedBatch}` : null, (question.researchReview || question.radiologyReview || question.communityReview) && !["lecture", "lecture-mix"].includes(appState.navigation.mode) ? question.lecture : null].filter(Boolean).join(" · ")
@@ -2196,6 +2201,7 @@
           ${question.giftPdf ? `<p class="source-note"><a href="${escapeHtml(question.giftPdf.url)}" target="_blank" rel="noopener noreferrer">Source PDF ↗</a> · Q${sourceLocations[0].questionNumber} · p. ${question.giftPdf.page}${question.giftPdf.endPage > question.giftPdf.page ? `–${question.giftPdf.endPage}` : ""}</p>` : ""}
           <p class="question-stem${question.giftPdf ? " has-source-lines" : ""}">${escapeHtml(question.stem)}</p>
           ${renderSourceTables(question)}
+          ${question.sourceTablePrompt ? `<p class="question-stem">${escapeHtml(question.sourceTablePrompt)}</p>` : ""}
           ${question.reviewedDisplayNote ? `<p class="question-table-note">${escapeHtml(question.reviewedDisplayNote)}</p>` : ""}
           ${question.medicineNativeSourceNote ? `<p class="question-table-note">${escapeHtml(question.medicineNativeSourceNote)}</p>` : ""}
           ${repeatText ? `<p class="repeat-note">${escapeHtml(repeatText)}</p>` : ""}
@@ -2756,10 +2762,12 @@
       return `${count} ${count === 1 ? "question" : "questions"}`;
     }
 
-    function batchDisplayName(subjectId, batch) {
-      if (subjectId === "surgery" && String(batch) === "444") return "Q Bank 444";
-      if (subjectId === "surgery" && batch === "444-gift") return "Gift 444";
-      return `Batch ${batch}`;
+    function batchDisplayName(subjectId, batch, assessment = null) {
+      if (subjectId === "medicine" && batch === "444-resit") return "Batch 444 Midterm Resit";
+      let name = `Batch ${batch}`;
+      if (subjectId === "surgery" && String(batch) === "444") name = "Q Bank 444";
+      if (subjectId === "surgery" && batch === "444-gift") name = "Gift 444";
+      return assessment ? `${name} · ${assessment}` : name;
     }
 
     function resumeNavigation() {

@@ -10,7 +10,7 @@ const plain = value => JSON.parse(JSON.stringify(value));
 
 for (const [, script] of html.matchAll(/<script src="([^"?]+)/g)) {
   // Compare Medicine's new audit against the complete pre-audit bank.
-  if (script === "site-content-review.js") continue;
+  if (["site-content-review.js", "medicine-midterm-resit-444.js"].includes(script)) continue;
   vm.runInContext(fs.readFileSync(path.join(root, script), "utf8"), context, { filename: script });
 }
 if (!context.window.GIFT445_AUDIT_MEDICINE_FINAL) {
