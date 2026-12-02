@@ -229,7 +229,7 @@ for (const [id, patch] of Object.entries(patches)) {
     assert.doesNotMatch(output, /<summary>View supporting (?:slide|notes|text)<\/summary>/, `${id}: background source falsely labelled supporting`);
   } else {
     direct++;
-    assert.match(output, /<div class="medicine-source">Source:/, `${id}: direct source attribution missing`);
+    assert.match(output, /<div class="medicine-source" lang="en" dir="ltr" data-reference-content>Source:/, `${id}: direct source attribution missing`);
     assert.doesNotMatch(output, /<summary>Related (?:slide|speaker notes|source text)<\/summary>/, id);
   }
   if (evidence.textKind === 'speaker-notes') {

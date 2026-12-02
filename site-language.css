@@ -1,0 +1,73 @@
+.language-switch {
+  display: inline-flex;
+  align-items: stretch;
+  flex: none;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-soft);
+}
+
+.language-switch[hidden] { display: none; }
+
+.language-switch button {
+  min-height: 40px;
+  padding-inline: 9px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.language-switch button[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
+.language-switch button:focus-visible { outline: 2px solid var(--accent); }
+
+html[lang="ar"] body,
+html[lang="ar"] [data-site-ui-ar],
+.medical-ar-copy {
+  font-family: "Tajawal", Tahoma, Arial, sans-serif;
+}
+
+html[lang="ar"] :is(.subject-card, .route-card, .batch-toggle) { text-align: start; }
+
+html[lang="ar"] :is(.question-stem, .options, [data-medical-explanation], [data-reference-content]) {
+  direction: ltr;
+  text-align: start;
+  font-family: Inter, "SF Pro Text", "Segoe UI", Arial, sans-serif;
+}
+
+html[lang="ar"] :is(.answer-panel, .medicine-objection) {
+  border-left: 0;
+  border-right: 3px solid #4a8b6c;
+}
+
+html[lang="ar"] :is(.answer-panel.review, .medicine-objection) { border-right-color: #c18a39; }
+
+html[lang="ar"] [data-site-ui-ar]:not(caption),
+.medical-ar-copy {
+  direction: rtl;
+  text-align: start;
+}
+
+html[lang="ar"] [data-site-ui-ar] { letter-spacing: normal; }
+html[lang="ar"] .workspace-path > span:empty { display: none; }
+
+html[lang="ar"] .has-arabic-explanation { display: none; }
+.medical-ar-copy { font-size: 16px; line-height: 1.85; }
+.medical-ar-copy bdi { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+
+@media (max-width: 480px) {
+  .language-switch button { padding-inline: 7px; font-size: 11px; }
+  .topbar:has(.language-switch:not([hidden])) .brand { gap: 7px; }
+}
+
+@media (max-width: 350px) {
+  .topbar:has(.language-switch:not([hidden])) { flex-wrap: wrap; gap: 5px; }
+}

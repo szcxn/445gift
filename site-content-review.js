@@ -71,6 +71,15 @@
   };
 
   window.GIFT445_DISPLAY_REVIEWED_QUESTION = question => {
+    if (question.id === "community-midterm-442-q011" && question.communityReview) {
+      return {
+        ...question,
+        communityReview: {
+          ...question.communityReview,
+          objection: "Gift records D or A. D fits premature maternal cardiovascular disease: her mother died at 56, below the lecture’s 65-year threshold for a female first-degree relative."
+        }
+      };
+    }
     if (question.medicineMidSourceDisplay) {
       const { note, ...transcription } = question.medicineMidSourceDisplay;
       return { ...question, ...transcription, reviewedDisplayNote: note };

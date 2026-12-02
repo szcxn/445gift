@@ -567,6 +567,7 @@
     if (!entry) return question;
     const { field, medicine, references, ...revision } = entry;
     const current = question[field];
+    if (!current) return question;
     const links = [...(references || []), ...(current.references || [])];
     return {
       ...question,

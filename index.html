@@ -7,6 +7,7 @@
   <title>Gift 445 — Medical Question Bank</title>
   <link rel="icon" type="image/png" href="445-logo.png">
   <link rel="stylesheet" href="study-tracking.css?v=1">
+  <link rel="stylesheet" href="site-language.css?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=Cairo:wght@600;700&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
@@ -1140,6 +1141,10 @@
       </div>
       <div class="topbar-actions">
         <span class="status" id="save-status">Local saving ready</span>
+        <div class="language-switch" id="site-language" role="group" aria-label="Site language" dir="ltr" hidden>
+          <button type="button" data-language="en" lang="en" aria-pressed="true">English</button>
+          <button type="button" data-language="ar" lang="ar" dir="rtl" aria-pressed="false">العربية</button>
+        </div>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode">
           <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
@@ -1154,14 +1159,12 @@
     <aside class="site-updates" lang="ar" dir="rtl" aria-labelledby="site-updates-title">
       <div class="site-updates-head">
         <span class="site-updates-label" id="site-updates-title">آخر التحديثات</span>
-        <time datetime="2026-12-01">١ ديسمبر ٢٠٢٦</time>
+        <time datetime="2026-12-02">٢ ديسمبر ٢٠٢٦</time>
       </div>
-      <p><strong>أحدث تحديث:</strong> إضافة أسئلة اختبار إعادة الميد لمادة الباطنة لدفعة ٤٤٤.</p>
+      <p><strong>أحدث تحديث:</strong> إضافة خيار اللغة العربية لواجهة الموقع وشروح الإجابات.</p>
+      <p><strong>تحديث سابق:</strong> إضافة أسئلة اختبار إعادة الميد لمادة الباطنة لدفعة ٤٤٤.</p>
       <p><strong>تحديث سابق:</strong> إضافة دفعة ٤٤٤ لجميع المواد.</p>
       <p><strong>تحديث سابق:</strong> إضافة ميزة مراجعة الأخطاء وعرض النتائج بعد إكمال الحل، وتجديد مراجع ميد ميديسن، ومراجعة أسئلة فاينل الإنفورماتكس وإرفاق المراجع المتاحة.</p>
-      <p><strong>تحديث سابق:</strong> إضافة مادتي الراديولوجي والريسيرش: أسئلة الميد مرتبة حسب المحاضرات، مع شروح واضحة والاستدلال بالمحاضرات عند توفر الدليل، والحفاظ على إجابات القيفت الأصلية.</p>
-      <p><strong>تحديث سابق:</strong> تطوير ضخم لشروح إجابات الباطنة والسيرجري للميد: عرض أبسط وأوضح للإجابة والشرح، مع الاستدلال بالسلايدات عند توفر الدليل، وتوضيح الإجابات المختلف عليها، والحفاظ على مفتاح القيفت الأصلي.</p>
-      <p><strong>تحديث سابق:</strong> إضافة مادة الإنفورماتكس: أسئلة الميد مرتبة حسب المحاضرات، مع شروح مدعومة بالسلايدات والحفاظ على إجابات القيفت الأصلية.</p>
     </aside>
 
     <p class="refresh-notice" lang="ar" dir="rtl"><strong>تنبيه:</strong> حدثوا الصفحة بشكل دوري عشان توصلكم التحديثات.</p>
@@ -1267,8 +1270,8 @@
   <script src="radiology-content-review.js?v=1"></script>
   <script src="older-radiology-references.js?v=1"></script>
   <script src="existing-concept-references.js?v=1"></script>
-  <script src="medicine-research-reference-audit.js?v=1"></script>
-  <script src="site-content-review.js?v=20261129-exam-scope"></script>
+  <script src="medicine-research-reference-audit.js?v=2"></script>
+  <script src="site-content-review.js?v=20261202-community-note"></script>
   <script>
     const SUBJECTS = [
       { id: "medicine", name: "Medicine", code: "MED", index: "01", description: "Review the full bank or study by batch, cycle, and lecture.", color: "#087eb6" },
@@ -1528,7 +1531,7 @@
               <span class="subject-code" aria-hidden="true">${subject.code}</span>
               <span class="card-index">${subject.index}</span>
             </span>
-            <h3>${subject.name}</h3>
+            <h3><bdi lang="en" dir="ltr">${subject.name}</bdi></h3>
             <p>${subject.description}</p>
             <span class="card-footer"><span>${countLabel}</span><span class="card-arrow" aria-hidden="true">→</span></span>
           </button>`;
@@ -2197,16 +2200,16 @@
       return `
         <article class="question-card" data-question-card="${question.id}">
           <div class="question-meta"><span>${giftLocation && appState.navigation.mode === "batch" ? `Entry ${index + 1} of ${total}` : `Question ${index + 1} of ${total}`}</span><span>${escapeHtml(questionMeta)}</span></div>
-          ${giftLocation ? `<p class="source-note">${giftLocation.url ? `<a href="${escapeHtml(giftLocation.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(giftLocation.title)} ↗</a>` : escapeHtml(giftLocation.title)} · ${escapeHtml(giftLocation.number)}${giftLocation.paragraph ? ` · ${escapeHtml(giftLocation.paragraph)}` : ""}${giftLocation.repeated ? " · Also appears elsewhere in Gift" : ""}</p>` : ""}
-          ${question.giftPdf ? `<p class="source-note"><a href="${escapeHtml(question.giftPdf.url)}" target="_blank" rel="noopener noreferrer">Source PDF ↗</a> · Q${sourceLocations[0].questionNumber} · p. ${question.giftPdf.page}${question.giftPdf.endPage > question.giftPdf.page ? `–${question.giftPdf.endPage}` : ""}</p>` : ""}
-          <p class="question-stem${question.giftPdf ? " has-source-lines" : ""}">${escapeHtml(question.stem)}</p>
+          ${giftLocation ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>${giftLocation.url ? `<a href="${escapeHtml(giftLocation.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(giftLocation.title)} ↗</a>` : escapeHtml(giftLocation.title)} · ${escapeHtml(giftLocation.number)}${giftLocation.paragraph ? ` · ${escapeHtml(giftLocation.paragraph)}` : ""}${giftLocation.repeated ? " · Also appears elsewhere in Gift" : ""}</p>` : ""}
+          ${question.giftPdf ? `<p class="source-note" lang="en" dir="ltr" data-reference-content><a href="${escapeHtml(question.giftPdf.url)}" target="_blank" rel="noopener noreferrer">Source PDF ↗</a> · Q${sourceLocations[0].questionNumber} · p. ${question.giftPdf.page}${question.giftPdf.endPage > question.giftPdf.page ? `–${question.giftPdf.endPage}` : ""}</p>` : ""}
+          <p class="question-stem${question.giftPdf ? " has-source-lines" : ""}" lang="en" dir="ltr">${escapeHtml(question.stem)}</p>
           ${renderSourceTables(question)}
-          ${question.sourceTablePrompt ? `<p class="question-stem">${escapeHtml(question.sourceTablePrompt)}</p>` : ""}
+          ${question.sourceTablePrompt ? `<p class="question-stem" lang="en" dir="ltr">${escapeHtml(question.sourceTablePrompt)}</p>` : ""}
           ${question.reviewedDisplayNote ? `<p class="question-table-note">${escapeHtml(question.reviewedDisplayNote)}</p>` : ""}
           ${question.medicineNativeSourceNote ? `<p class="question-table-note">${escapeHtml(question.medicineNativeSourceNote)}</p>` : ""}
           ${repeatText ? `<p class="repeat-note">${escapeHtml(repeatText)}</p>` : ""}
           ${(question.images || []).length ? `<div class="question-images">${question.images.map((image, imageIndex) => richMedia ? `<a class="question-image-link" href="${escapeHtml(image)}" target="_blank" rel="noopener noreferrer" aria-label="Open question image ${imageIndex + 1} at full size"><img src="${escapeHtml(image)}" alt="Question image ${imageIndex + 1}" loading="lazy"><span>Open full-size image ↗</span></a>` : `<img src="${escapeHtml(image)}" alt="Question image ${imageIndex + 1}" loading="lazy">`).join("")}</div>` : ""}
-          <div class="options">
+          <div class="options" lang="en" dir="ltr">
             ${displayOptions.map(option => {
               const selectedClass = selected === option.id ? " selected" : "";
               const resultClass = revealed && gradingAnswers.includes(option.id) ? " correct" : (revealed && gradingAnswers.length && selected === option.id ? " incorrect" : "");
@@ -2226,11 +2229,11 @@
             ${question.subjectId === "informatics" && question.lecture ? `<p class="source-note"><strong>Lecture classification:</strong> ${escapeHtml(question.lecture)} (primary)${(question.informaticsLectures || []).filter(lecture => lecture !== question.lecture).map(lecture => ` · ${escapeHtml(lecture)} (shared topic)`).join("")}</p>` : ""}
             ${question.informaticsPlacementNote ? `<p class="source-note">${escapeHtml(question.informaticsPlacementNote)}</p>` : ""}
             ${question.subjectId === "informatics" && question.informaticsSlideAnswer ? `<p class="review-opinion" lang="en" dir="ltr"><strong>${question.informaticsSlideAnswer.confidence === "supported" ? "Slide answer:" : question.informaticsSlideAnswer.confidence === "preference" ? "Likely slide answer (not conclusive):" : "Slide answer:"}</strong> ${question.informaticsSlideAnswer.answers.length ? question.informaticsSlideAnswer.answers.map(answer => `${escapeHtml(answer)} — ${escapeHtml(question.options.find(option => option.id === answer)?.text || "")}`).join(" or ") : "No single option can be established from the supplied slides."}${acceptedAnswers.length && question.informaticsSlideAnswer.answers.length && !question.informaticsSlideAnswer.answers.every(answer => acceptedAnswers.includes(answer)) ? " <strong>Differs from Gift; source grading is retained.</strong>" : ""}${question.informaticsSlideAnswer.confidence === "preference" && question.informaticsSlideAnswer.basis ? `<br>${escapeHtml(question.informaticsSlideAnswer.basis)}` : ""}</p>` : ""}
-            ${question.informaticsFinalOutOfScope ? `<p class="source-note">No matching passage in the supplied course lectures has been verified for this question. The original question remains in its Gift batch.</p>` : question.subjectId === "informatics" && question.informaticsReviewStatus === "deferred" ? `<p class="source-note">Explanation deferred. This question is organized by topic; the Gift key is retained.</p>` : giftReview ? `<p class="review-opinion" lang="en" dir="ltr"><strong>${question.subjectId === "informatics" ? "Explanation:" : "Tentative interpretation:"}</strong> ${escapeHtml(giftReview.interpretation)}</p>` : !question.reviewOpinion ? `<p class="answer-explanation"><strong>${question.subjectId === "medicine" && question.assessment === "Midterm" ? "Clinical interpretation (separate from the lecture text): " : ""}</strong>${escapeHtml(question.explanation)}</p>` : ""}
+            ${question.informaticsFinalOutOfScope ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>No matching passage in the supplied course lectures has been verified for this question. The original question remains in its Gift batch.</p>` : question.subjectId === "informatics" && question.informaticsReviewStatus === "deferred" ? `<p class="source-note">Explanation deferred. This question is organized by topic; the Gift key is retained.</p>` : giftReview ? `<p class="review-opinion" data-medical-explanation lang="en" dir="ltr"><strong>${question.subjectId === "informatics" ? "Explanation:" : "Tentative interpretation:"}</strong> ${escapeHtml(giftReview.interpretation)}</p>` : !question.reviewOpinion ? `<p class="answer-explanation" data-medical-explanation lang="en" dir="ltr"><strong>${question.subjectId === "medicine" && question.assessment === "Midterm" ? "Clinical interpretation (separate from the lecture text): " : ""}</strong>${escapeHtml(question.explanation)}</p>` : ""}
             ${question.subjectId === "medicine" ? renderMedicine445Source(question) : renderLectureEvidence(question)}
-            ${!giftReview && question.reviewOpinion ? `<p class="review-opinion" lang="en" dir="ltr"><strong>${question.subjectId === "medicine" && question.assessment === "Midterm" ? "Clinical interpretation (separate from the lecture text):" : "Medical review:"}</strong> ${escapeHtml(question.reviewOpinion)}</p>` : ""}
-            <p class="source-note">Reference: ${escapeHtml(question.sourceLabel || `${subject?.name || "Medical"} Question Bank`)}${sourceRefs ? ` · ${escapeHtml(sourceRefs)}` : ""}</p>
-            ${(question.references || []).length ? `<div class="reference-list">${question.references.map(reference => `<a href="${escapeHtml(reference.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(reference.title)} ↗</a>`).join("")}</div>` : ""}
+            ${!giftReview && question.reviewOpinion ? `<p class="review-opinion" data-medical-explanation lang="en" dir="ltr"><strong>${question.subjectId === "medicine" && question.assessment === "Midterm" ? "Clinical interpretation (separate from the lecture text):" : "Medical review:"}</strong> ${escapeHtml(question.reviewOpinion)}</p>` : ""}
+            <p class="source-note" lang="en" dir="ltr" data-reference-content>Reference: ${escapeHtml(question.sourceLabel || `${subject?.name || "Medical"} Question Bank`)}${sourceRefs ? ` · ${escapeHtml(sourceRefs)}` : ""}</p>
+            ${(question.references || []).length ? `<div class="reference-list" lang="en" dir="ltr" data-reference-content>${question.references.map(reference => `<a href="${escapeHtml(reference.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(reference.title)} ↗</a>`).join("")}</div>` : ""}
             `}${(question.answerImages || []).length ? `<div class="question-images">${question.answerImages.map((image, imageIndex) => `<a class="question-image-link" href="${escapeHtml(image)}" target="_blank" rel="noopener noreferrer" aria-label="Open answer illustration ${imageIndex + 1} at full size"><img src="${escapeHtml(image)}" alt="Answer illustration ${imageIndex + 1}" loading="lazy"><span>Open full-size illustration ↗</span></a>`).join("")}</div>` : ""}
             ${(richMedia || studyReview && question.subjectId !== "informatics") && !displayOptions.length ? `<button class="text-button review-question-button" type="button" data-question="${question.id}" ${selected ? "disabled" : ""}>${selected ? "Reviewed" : "Mark reviewed"}</button>` : ""}
           </div>
@@ -2251,13 +2254,13 @@
       }
       return `<div class="medicine-feedback" lang="en" dir="ltr">
         <p class="answer-summary">Gift answer: ${key.length ? answerText(key) : "Not provided"}</p>
-        ${bankNote ? `<p class="source-note">Original bank note: ${escapeHtml(bankNote)}</p>` : ""}
+        ${bankNote ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>Original bank note: ${escapeHtml(bankNote)}</p>` : ""}
         ${!canScore ? `<p class="source-note">Not scored: ${escapeHtml(question.giftReview?.ungradedReason || "The original question is incomplete.")}</p>` : ""}
-        ${different || review.objection ? `<div class="medicine-objection">${different ? `<strong>${review.confidence === "supported" ? "Reviewed answer" : "Suggested answer"}: ${answerText(review.answers)}</strong>` : ""}${review.objection ? `<p>${escapeHtml(review.objection)}</p>` : ""}</div>` : ""}
-        <p class="medicine-explanation"><strong>Explanation</strong>${escapeHtml(review.explanation)}</p>
-        ${review.basisNote ? `<p class="source-note">${escapeHtml(review.basisNote)}</p>` : ""}
-        ${question.informaticsFinalLectureUnverified ? `<p class="source-note">No matching course passage has been verified for lecture placement. This question remains in its original Gift bank.</p>` : ""}
-        <div class="medicine-source">${passages.length ? passages.map(passage => {
+        ${different || review.objection ? `<div class="medicine-objection">${different ? `<strong>${review.confidence === "supported" ? "Reviewed answer" : "Suggested answer"}: ${answerText(review.answers)}</strong>` : ""}${review.objection ? `<p data-medical-explanation="objection" lang="en" dir="ltr">${escapeHtml(review.objection)}</p>` : ""}</div>` : ""}
+        <p class="medicine-explanation" data-medical-explanation lang="en" dir="ltr"><strong>Explanation</strong>${escapeHtml(review.explanation)}</p>
+        ${review.basisNote ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>${escapeHtml(review.basisNote)}</p>` : ""}
+        ${question.informaticsFinalLectureUnverified ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>No matching course passage has been verified for lecture placement. This question remains in its original Gift bank.</p>` : ""}
+        <div class="medicine-source" lang="en" dir="ltr" data-reference-content>${passages.length ? passages.map(passage => {
           const location = `${passage.unit === "slide" ? "Slide" : "PDF page"} ${passage.pdfPage}`;
           const kind = passage.sourceKind === "study-file" ? "Supplementary study file" : passage.supportRole === "related" ? "Related course context" : "Course reference";
           const summary = `${kind}: ${passage.lectureTitle} · ${location}${passage.sourceSection ? ` · ${passage.sourceSection}` : ""}`;
@@ -2268,8 +2271,8 @@
           ].filter(Boolean);
           return renderReferenceDetails(summary, passage, location, passage.excerpts, notes);
         }).join("") : review.references.length ? "No verified course passage establishes this answer. See the supporting references below." : "No verified course passage establishes this answer; the explanation is a reviewed interpretation."}</div>
-        ${review.references.length ? `<div class="reference-list">${review.references.map(reference => `<a href="${escapeHtml(reference.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(reference.title)} ↗</a>`).join("")}</div>` : ""}
-        ${sourceRefs ? `<p class="source-note">${escapeHtml(sourceRefs)}</p>` : ""}
+        ${review.references.length ? `<div class="reference-list" lang="en" dir="ltr" data-reference-content>${review.references.map(reference => `<a href="${escapeHtml(reference.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(reference.title)} ↗</a>`).join("")}</div>` : ""}
+        ${sourceRefs ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>${escapeHtml(sourceRefs)}</p>` : ""}
       </div>`;
     }
 
@@ -2284,11 +2287,11 @@
 
     function renderMedicine445Source(question, evidence = typeof window !== "undefined" ? window.GIFT445_MEDICINE_445_EVIDENCE?.[question.id] : null) {
       if (!evidence) {
-        return `<p class="source-note">No supporting passage from MED445 has been verified for this question.</p>${renderLectureEvidence(question)}`;
+        return `<p class="source-note" lang="en" dir="ltr" data-reference-content>No supporting passage from MED445 has been verified for this question.</p>${renderLectureEvidence(question)}`;
       }
       const location = `${evidence.unit === "slide" ? "Slide" : "PDF page"} ${evidence.page}`;
       const related = evidence.relation === "background";
-      return `<div class="medicine-source">
+      return `<div class="medicine-source" lang="en" dir="ltr" data-reference-content>
         ${related ? "Related MED445 source" : "MED445 reference"}: ${escapeHtml(evidence.title)} · ${escapeHtml(evidence.cohortLabel)} · ${escapeHtml(location)}
         ${related ? '<p class="source-note">This passage covers a related point. It does not establish the exact answer.</p>' : ""}
         ${evidence.note ? `<p class="source-note">${escapeHtml(evidence.note)}</p>` : ""}
@@ -2332,15 +2335,15 @@
       const sourceExcerpt = evidence ? `${evidence.sourceSummary ? `<p class="source-note"><strong>Source summary:</strong> ${escapeHtml(evidence.sourceSummary)}</p>` : ""}${evidence.quoteKind === "summary" && !evidence.quoteParts?.length ? "" : (evidence.quoteParts || [evidence.quote]).filter(Boolean).map(quote => `<blockquote>${escapeHtml(quote)}</blockquote>`).join("")}` : "";
       return `<div class="medicine-feedback" lang="en" dir="ltr">
         <p class="answer-summary">${bankName} answer: ${key.length ? answerText(key) : writtenGiftAnswer ? escapeHtml(writtenGiftAnswer) : "Not provided"}</p>
-        ${originalNote ? `<p class="source-note">Original bank note: ${escapeHtml(originalNote)}</p>` : ""}
+        ${originalNote ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>Original bank note: ${escapeHtml(originalNote)}</p>` : ""}
         ${!canScore ? `<p class="source-note">Not scored: ${escapeHtml(question.giftReview?.ungradedReason || "The original question is incomplete.")}</p>` : ""}
-        ${different || review.objection ? `<div class="medicine-objection">${different ? `<strong>${review.confidence === "supported" ? "Reviewed answer" : "Suggested answer"}: ${answerText(review.answers)}</strong>` : ""}${review.objection ? `<p>${escapeHtml(review.objection)}</p>` : ""}</div>` : ""}
-        <p class="medicine-explanation"><strong>Explanation</strong>${escapeHtml(explanation)}</p>
-        ${question.subjectId === "medicine" && !med445Evidence && evidence && !question.medicineMidBatchReview ? '<p class="source-note">No supporting passage from MED445 has been verified for this question.</p>' : ""}
-        ${med445Evidence ? renderMedicine445Source(question, med445Evidence) : `<div class="medicine-source">${evidence ? `${relatedSource ? "Related source" : "Source"}: ${escapeHtml(evidence.title)}${evidence.cohortLabel ? ` · ${escapeHtml(evidence.cohortLabel)}` : ""} · ${escapeHtml(sourceLocation)}${relatedSource ? `<p class="source-note">This source explains a related point; it does not establish the answer.</p>` : ""}<details class="medicine-slide"><summary>${evidenceSummary}</summary>${sourceExcerpt}${evidence.note ? `<p class="source-note">${escapeHtml(evidence.note)}</p>` : ""}${speakerNotes ? `<p class="source-note">The quoted text is from the lecturer's speaker notes.${evidence.imageRole === "slideContextOnly" ? " The image below shows the original slide for context; the quotation is in its notes, not on the slide itself." : " The image below shows the original notes page."}</p>` : ""}<a href="${escapeHtml(evidence.url)}" target="_blank" rel="noopener noreferrer">${sourceParagraph ? "Open full document" : "Open full lecture"} ↗</a>${evidenceImage ? `<a href="${escapeHtml(evidenceImage)}" target="_blank" rel="noopener noreferrer" aria-label="Open source image at full size"><img src="${escapeHtml(evidenceImage)}" alt="${escapeHtml(evidence.title)} — ${escapeHtml(sourceLocation)}${evidence.imageRole === "slideContextOnly" ? " (slide context only)" : ""}" loading="lazy"></a>` : ""}${evidence.slideImage ? `<a href="${escapeHtml(evidence.slideImage)}" target="_blank" rel="noopener noreferrer">Open original slide ↗</a>` : ""}</details>` : review.basis === "pending" ? "Explanation pending" : `${question.researchReview || question.radiologyReview || question.communityReview ? "Concept explanation" : "Clinical explanation"}<p class="source-note">${question.subjectId === "medicine" ? "No supporting passage from MED445 has been verified for this question." : "No verified lecture passage is attached to this explanation."}</p>`}</div>`}
-        ${question.sourceTranscript ? `<details class="medicine-slide"><summary>Original question text</summary><p style="white-space:pre-wrap">${escapeHtml(question.sourceTranscript)}</p></details>` : ""}
-        ${(review.references || []).length ? `<div class="reference-list">${review.references.map(reference => `<a href="${escapeHtml(reference.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(reference.title)} ↗</a>`).join("")}</div>` : ""}
-        ${sourceRefs ? `<p class="source-note">${bankName} · ${escapeHtml(sourceRefs)}</p>` : ""}
+        ${different || review.objection ? `<div class="medicine-objection">${different ? `<strong>${review.confidence === "supported" ? "Reviewed answer" : "Suggested answer"}: ${answerText(review.answers)}</strong>` : ""}${review.objection ? `<p data-medical-explanation="objection" lang="en" dir="ltr">${escapeHtml(review.objection)}</p>` : ""}</div>` : ""}
+        <p class="medicine-explanation" data-medical-explanation${review.basis === "pending" ? '="pending"' : ""} lang="en" dir="ltr"><strong>Explanation</strong>${escapeHtml(explanation)}</p>
+        ${question.subjectId === "medicine" && !med445Evidence && evidence && !question.medicineMidBatchReview ? '<p class="source-note" lang="en" dir="ltr" data-reference-content>No supporting passage from MED445 has been verified for this question.</p>' : ""}
+        ${med445Evidence ? renderMedicine445Source(question, med445Evidence) : `<div class="medicine-source" lang="en" dir="ltr" data-reference-content>${evidence ? `${relatedSource ? "Related source" : "Source"}: ${escapeHtml(evidence.title)}${evidence.cohortLabel ? ` · ${escapeHtml(evidence.cohortLabel)}` : ""} · ${escapeHtml(sourceLocation)}${relatedSource ? `<p class="source-note">This source explains a related point; it does not establish the answer.</p>` : ""}<details class="medicine-slide"><summary>${evidenceSummary}</summary>${sourceExcerpt}${evidence.note ? `<p class="source-note">${escapeHtml(evidence.note)}</p>` : ""}${speakerNotes ? `<p class="source-note">The quoted text is from the lecturer's speaker notes.${evidence.imageRole === "slideContextOnly" ? " The image below shows the original slide for context; the quotation is in its notes, not on the slide itself." : " The image below shows the original notes page."}</p>` : ""}<a href="${escapeHtml(evidence.url)}" target="_blank" rel="noopener noreferrer">${sourceParagraph ? "Open full document" : "Open full lecture"} ↗</a>${evidenceImage ? `<a href="${escapeHtml(evidenceImage)}" target="_blank" rel="noopener noreferrer" aria-label="Open source image at full size"><img src="${escapeHtml(evidenceImage)}" alt="${escapeHtml(evidence.title)} — ${escapeHtml(sourceLocation)}${evidence.imageRole === "slideContextOnly" ? " (slide context only)" : ""}" loading="lazy"></a>` : ""}${evidence.slideImage ? `<a href="${escapeHtml(evidence.slideImage)}" target="_blank" rel="noopener noreferrer">Open original slide ↗</a>` : ""}</details>` : review.basis === "pending" ? "Explanation pending" : `${question.researchReview || question.radiologyReview || question.communityReview ? "Concept explanation" : "Clinical explanation"}<p class="source-note">${question.subjectId === "medicine" ? "No supporting passage from MED445 has been verified for this question." : "No verified lecture passage is attached to this explanation."}</p>`}</div>`}
+        ${question.sourceTranscript ? `<details class="medicine-slide" lang="en" dir="ltr" data-reference-content><summary>Original question text</summary><p style="white-space:pre-wrap">${escapeHtml(question.sourceTranscript)}</p></details>` : ""}
+        ${(review.references || []).length ? `<div class="reference-list" lang="en" dir="ltr" data-reference-content>${review.references.map(reference => `<a href="${escapeHtml(reference.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(reference.title)} ↗</a>`).join("")}</div>` : ""}
+        ${sourceRefs ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>${bankName} · ${escapeHtml(sourceRefs)}</p>` : ""}
       </div>`;
     }
 
@@ -2381,7 +2384,7 @@
       if (question.subjectId === "informatics") {
         if (question.informaticsReviewStatus === "deferred") return "";
         const passages = question.informaticsEvidence || [];
-        if (!passages.length) return `<p class="lecture-evidence" lang="en" dir="ltr">No directly supporting lecture passage has been verified. Lecture placement identifies the topic only.</p>`;
+        if (!passages.length) return `<p class="lecture-evidence" lang="en" dir="ltr" data-reference-content>No directly supporting lecture passage has been verified. Lecture placement identifies the topic only.</p>`;
         const pages = [];
         for (const passage of passages) {
           let page = pages.find(item => item.url === passage.url && item.supportRole === passage.supportRole);
@@ -2390,13 +2393,13 @@
             if (quote && !page.quotes.some(item => item.quote === quote && item.section === passage.section)) page.quotes.push({ quote, section: passage.section });
           }
         }
-        return pages.map(passage => `<div class="lecture-evidence" lang="en" dir="ltr"><strong>${passage.supportRole === "related" ? "Related slide (does not establish the answer):" : "Slide evidence:"}</strong> <a href="${escapeHtml(passage.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(passage.lectureTitle)} ↗</a> · PDF page ${passage.pdfPage}.${passage.quotes.map(item => `${item.section ? `<span class="lecture-quote">${escapeHtml(item.section)}</span>` : ""}<span class="lecture-quote">“${escapeHtml(item.quote)}”</span>`).join("")}<details><summary>View original slide</summary><img src="${escapeHtml(passage.image)}" alt="${escapeHtml(passage.lectureTitle)} — PDF page ${passage.pdfPage}" loading="lazy" style="max-width:100%;height:auto"></details></div>`).join("");
+        return pages.map(passage => `<div class="lecture-evidence" lang="en" dir="ltr" data-reference-content><strong>${passage.supportRole === "related" ? "Related slide (does not establish the answer):" : "Slide evidence:"}</strong> <a href="${escapeHtml(passage.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(passage.lectureTitle)} ↗</a> · PDF page ${passage.pdfPage}.${passage.quotes.map(item => `${item.section ? `<span class="lecture-quote">${escapeHtml(item.section)}</span>` : ""}<span class="lecture-quote">“${escapeHtml(item.quote)}”</span>`).join("")}<details><summary>View original slide</summary><img src="${escapeHtml(passage.image)}" alt="${escapeHtml(passage.lectureTitle)} — PDF page ${passage.pdfPage}" loading="lazy" style="max-width:100%;height:auto"></details></div>`).join("");
       }
       const evidence = question.lectureEvidence;
       if (!evidence) return "";
       // Never turn a topic match or an inherited page number into evidence of an answer.
       const verified = evidence.verified === true && evidence.quote && evidence.sourceSha256 && Number.isInteger(evidence.page) && evidence.page > 0;
-      return `<p class="lecture-evidence" lang="en" dir="ltr">${verified
+      return `<p class="lecture-evidence" lang="en" dir="ltr" data-reference-content>${verified
         ? `<strong>${evidence.relation === "background" ? "Related lecture text — background only:" : "Original lecture text:"}</strong> <a href="${escapeHtml(evidence.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(evidence.title)} ↗</a> · PDF page ${evidence.page} (counting the cover as page 1).${(evidence.quoteParts || [evidence.quote]).map(quote => `<span class="lecture-quote">“${escapeHtml(quote)}”</span>`).join("")}${escapeHtml(evidence.statement)}<br>${escapeHtml(evidence.note)}`
         : escapeHtml(evidence.verified === false ? evidence.note : "No supporting lecture passage has been verified for this question. The clinical interpretation below is not a quotation from Teamwork 444.")}</p>`;
     }
@@ -2594,12 +2597,14 @@
 
     async function clearAllMistakes() {
       if (mistakeResetPending || syncMistakeReset()) return;
-      if (!window.confirm("Clear all saved mistakes and retry results? Your regular quiz progress stays saved.")) return;
+      const message = "Clear all saved mistakes and retry results? Your regular quiz progress stays saved.";
+      if (!window.confirm(window.GIFT445_LANGUAGE?.text(message) || message)) return;
       mistakeResetPending = true;
       const saved = await studyTracking.resetMistakes();
       mistakeResetPending = false;
       if (!saved) {
-        window.alert("Could not clear saved mistakes. Please try again when local saving is available.");
+        const failure = "Could not clear saved mistakes. Please try again when local saving is available.";
+        window.alert(window.GIFT445_LANGUAGE?.text(failure) || failure);
         return;
       }
       mistakeSavingAvailable = true;
@@ -2649,7 +2654,7 @@
         ${visibleRows.length ? `
           <ol class="mistakes-list">${visibleRows.map(({ question, entry, topic }) => {
             const subject = SUBJECTS.find(item => item.id === question.subjectId);
-            return `<li class="mistakes-item"><div class="mistakes-item-copy"><strong>${escapeHtml(question.stem)}</strong><p>${escapeHtml(subject?.name || "")} · ${escapeHtml(topic)} · ${entry.misses} missed · ${entry.mastered ? "Mastered" : "To practice"}</p></div><button type="button" class="text-button" data-retry-id="${escapeHtml(question.id)}" aria-label="Retry question">${entry.mastered ? "Practice again" : "Retry"}</button></li>`;
+            return `<li class="mistakes-item"><div class="mistakes-item-copy"><strong lang="en" dir="ltr">${escapeHtml(question.stem)}</strong><p>${escapeHtml(subject?.name || "")} · ${escapeHtml(topic)} · ${entry.misses} missed · ${entry.mastered ? "Mastered" : "To practice"}</p></div><button type="button" class="text-button" data-retry-id="${escapeHtml(question.id)}" aria-label="Retry question">${entry.mastered ? "Practice again" : "Retry"}</button></li>`;
           }).join("")}</ol>
           ${pageCount > 1 ? `<div class="mistakes-actions"><p class="mistakes-note">Page ${filter.page + 1} of ${pageCount}</p><button type="button" class="text-button" data-page="-1" ${filter.page === 0 ? "disabled" : ""}>Previous</button><button type="button" class="text-button" data-page="1" ${filter.page + 1 === pageCount ? "disabled" : ""}>Next</button></div>` : ""}
         ` : `<p class="mistakes-empty">${all.length ? "No saved questions match these filters." : "Your missed questions will appear here as you practice."}</p>`}`;
@@ -2844,5 +2849,8 @@
       }
     });
   </script>
+  <script src="site-language-ar.js?v=2"></script>
+  <script src="site-explanations-ar.js?v=4"></script>
+  <script src="site-language.js?v=3"></script>
 </body>
 </html>
