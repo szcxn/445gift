@@ -7,6 +7,7 @@
       [question.lecture, ...(question.informaticsLectures || []), ...(question.communitySeminars || [])])),
     ...["SURGERY", "COMMUNITY", "INFORMATICS", "RESEARCH", "RADIOLOGY"].flatMap(subject =>
       (window[`GIFT445_${subject}_CATALOG`] || []).flatMap(group => group.lectures)),
+    ...(window.GIFT445_SURGERY_COURSE_CATALOG || []).flatMap(group => group.lectures),
     ...Object.values(window.GIFT445_COMMUNITY_LECTURE_LABELS || {}),
     ...Object.values(window.GIFT445_RESEARCH_LECTURE_LABELS || {})
   ].filter(Boolean));

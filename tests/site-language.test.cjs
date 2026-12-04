@@ -75,14 +75,14 @@ test('Arabic navigation preserves lecture titles and still translates the surrou
   assert.equal(text('By Lecture'), 'حسب المحاضرة');
 });
 
-test('The latest updates announce the Arabic option and keep the three most recent prior entries', () => {
+test('The latest updates announce the Surgery revision and keep the three most recent prior entries', () => {
   const updates = html.match(/<aside class="site-updates"[\s\S]*?<\/aside>/)[0];
   const entries = [...updates.matchAll(/<p><strong>([^<]+)<\/strong> ([^<]+)<\/p>/g)];
   assert.deepEqual(entries.map(([, label]) => label), ['أحدث تحديث:', 'تحديث سابق:', 'تحديث سابق:', 'تحديث سابق:']);
-  assert.match(entries[0][2], /إضافة خيار اللغة العربية/);
-  assert.match(entries[1][2], /إضافة أسئلة اختبار إعادة الميد/);
-  assert.match(entries[2][2], /إضافة دفعة ٤٤٤/);
-  assert.match(entries[3][2], /إضافة ميزة مراجعة الأخطاء/);
+  assert.equal(entries[0][2], 'تعديل وترتيب قيفت السيرجري.');
+  assert.match(entries[1][2], /إضافة خيار اللغة العربية/);
+  assert.match(entries[2][2], /إضافة أسئلة اختبار إعادة الميد/);
+  assert.match(entries[3][2], /إضافة دفعة ٤٤٤/);
 });
 
 test('Arabic reviews match the displayed explanations and cover the translated midterm sets', () => {
@@ -160,10 +160,12 @@ test('Arabic reviews match the displayed explanations and cover the translated m
       'Tutorial: Demography (Rates & Population Pyramid) National Focus'
     ],
     surgery: [
-      'Shock', 'Trauma', 'Wound Healing & Management', 'Surgical Infection', 'Transfusion of Blood and Plasma Products',
-      'Fluid & Electrolytes', 'Gastrointestinal Hemorrhage', 'Abdominal Wall, Umbilicus and Hernia',
-      'Arterial Disease', 'Venous Disease', 'Burn', 'Neck Swellings',
-      'Common Thoracic and Lung Disease', 'Common Esophageal Disease', 'Breast Disease'
+      'Shock & Metabolic Response to Injury', 'Trauma', 'Wound Healing & Management',
+      'Surgical Infections and Antibiotics', 'Transfusion of Blood Products', 'I.V. Fluids',
+      'Common Surgical Diseases of the Stomach and Duodenum', 'Abdominal & Groin Hernias',
+      'Atherosclerotic & Common Arterial Diseases', 'Venous Disorders, Lymphatic Disorders and Compartment Syndrome',
+      'Burn', 'Common Neck Swellings', 'Presentation and Approach to Common Thoracic and Lung Diseases',
+      'Presentation and Approach to Common Esophageal Disorders', 'Common Breast Diseases'
     ],
     informatics: window.GIFT445_INFORMATICS_CATALOG.flatMap(group => group.lectures)
   };

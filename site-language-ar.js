@@ -1,4 +1,7 @@
 window.GIFT445_ARABIC_UI = new Map(Object.entries({
+  "Midterm follows the 445 schedule. Original Gift papers are under By Batch.": "محاضرات الميد مرتبة حسب جدول ٤٤٥. تلقى اختبارات القيفت الأصلية في قائمة «حسب الدفعة».",
+  "Cardiothoracic Surgery": "جراحة القلب والصدر",
+  "Pediatric & Neonatal Surgery": "جراحة الأطفال وحديثي الولادة",
   "Gift 445 — Medical Question Bank": "قيفت ٤٤٥ — بنك الأسئلة الطبية",
   "Medical Question Bank": "بنك الأسئلة الطبية",
   "A Structured Medical Question Bank.": "بنك أسئلة طبية منظّم",

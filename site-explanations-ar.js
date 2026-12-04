@@ -16484,8 +16484,8 @@ window.GIFT445_ARABIC_EXPLANATIONS = {
     "arabic": "الاستسقاء من أوائل مظاهر زوال المعاوضة في تشمّع الكبد التي تظهر سريريًا. قد يسبقُه ارتفاع ضغط الوريد البابي، وهو وراء عدة مضاعفات. لذا ينبغي تحديد هل المقصود أول تغيّر مرضي أم أول مضاعفة ظاهرة."
   },
   "batch-surgery-midterm-433-q36-s517": {
-    "english": "With bilirubin above 50 µmol/L, albumin 32 g/L, INR 2.3, no ascites and grade I–II encephalopathy, the usual Child–Pugh total is 10. More severe encephalopathy gives 11; a different meaning of “prothrombin 2.3” could change the coagulation score.",
-    "arabic": "عند بيليروبين أعلى من [[50 µmol/L]] وألبومين [[32 g/L]] و[[INR 2.3]] وغياب الاستسقاء مع اعتلال دماغي من الدرجة [[I–II]]، يكون مجموع [[Child–Pugh]] المعتاد 10. وإذا كان الاعتلال الدماغي أشدّ، يصبح المجموع 11. وقد يتغيّر تقييم التخثّر إذا كان المقصود بعبارة «البروثرومبين 2.3» قياسًا آخر."
+    "english": "If “prothrombin 2.3” means INR, bilirubin above 50 µmol/L, albumin 32 g/L, no ascites and grade I–II encephalopathy give 3 + 2 + 2 + 1 + 2 = 10 using the standard cutoffs. The Team 445 table gives 11 because it assigns 3 points above INR 2.2. Grade III–IV encephalopathy adds one point to either total.",
+    "arabic": "إذا كان المقصود بعبارة «البروثرومبين 2.3» هو [[INR]]، وكان البيليروبين أعلى من [[50 µmol/L]] والألبومين [[32 g/L]]، مع غياب الاستسقاء واعتلال دماغي من الدرجة [[I–II]]، فالمجموع حسب الجدول المعتاد [[3 + 2 + 2 + 1 + 2 = 10]]. جدول تيم ٤٤٥ يعطي التخثّر ثلاث نقاط عندما يتجاوز [[INR]] قيمة 2.2، فيكون المجموع 11. الاعتلال الدماغي من الدرجة [[III–IV]] يضيف نقطة إلى أيٍّ من المجموعين."
   },
   "batch-surgery-midterm-432-q12-s538": {
     "english": "Persistent variceal bleeding despite endoscopic therapy is an indication to consider rescue TIPS, which decompresses the portal system. Significant encephalopathy increases TIPS risk, and a transplant listing alone is not a sufficient indication.",

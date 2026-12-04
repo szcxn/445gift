@@ -1159,12 +1159,12 @@
     <aside class="site-updates" lang="ar" dir="rtl" aria-labelledby="site-updates-title">
       <div class="site-updates-head">
         <span class="site-updates-label" id="site-updates-title">آخر التحديثات</span>
-        <time datetime="2026-12-02">٢ ديسمبر ٢٠٢٦</time>
+        <time datetime="2026-12-04">٤ ديسمبر ٢٠٢٦</time>
       </div>
-      <p><strong>أحدث تحديث:</strong> إضافة خيار اللغة العربية لواجهة الموقع وشروح الإجابات.</p>
+      <p><strong>أحدث تحديث:</strong> تعديل وترتيب قيفت السيرجري.</p>
+      <p><strong>تحديث سابق:</strong> إضافة خيار اللغة العربية لواجهة الموقع وشروح الإجابات.</p>
       <p><strong>تحديث سابق:</strong> إضافة أسئلة اختبار إعادة الميد لمادة الباطنة لدفعة ٤٤٤.</p>
       <p><strong>تحديث سابق:</strong> إضافة دفعة ٤٤٤ لجميع المواد.</p>
-      <p><strong>تحديث سابق:</strong> إضافة ميزة مراجعة الأخطاء وعرض النتائج بعد إكمال الحل، وتجديد مراجع ميد ميديسن، ومراجعة أسئلة فاينل الإنفورماتكس وإرفاق المراجع المتاحة.</p>
     </aside>
 
     <p class="refresh-notice" lang="ar" dir="rtl"><strong>تنبيه:</strong> حدثوا الصفحة بشكل دوري عشان توصلكم التحديثات.</p>
@@ -1229,7 +1229,7 @@
   <script src="medicine-mid-gift-first-review.js?v=20261005-gift-first-1"></script>
   <script src="medicine-mid-study-review.js?v=20261020-study-1"></script>
   <script src="medicine-final-mid-review.js?v=20261020-final-mid-1"></script>
-  <script src="surgery-catalog.js?v=20260924-empty-nutrition"></script>
+  <script src="surgery-catalog.js?v=20261204-course-scope"></script>
   <script src="surgery-data.js?v=20260923-surgery-legacy-order"></script>
   <script src="surgery-midterm-reviews.js?v=20260924-hide-nutrition"></script>
   <script src="surgery-reference-overrides.js?v=20260929-reference-priority"></script>
@@ -1271,7 +1271,9 @@
   <script src="older-radiology-references.js?v=1"></script>
   <script src="existing-concept-references.js?v=1"></script>
   <script src="medicine-research-reference-audit.js?v=2"></script>
-  <script src="site-content-review.js?v=20261202-community-note"></script>
+  <script src="surgery-445-scope.js?v=1"></script>
+  <script src="surgery-445-references.js?v=1"></script>
+  <script src="site-content-review.js?v=20261204-surgery"></script>
   <script>
     const SUBJECTS = [
       { id: "medicine", name: "Medicine", code: "MED", index: "01", description: "Review the full bank or study by batch, cycle, and lecture.", color: "#087eb6" },
@@ -1491,13 +1493,15 @@
     function questionsFor(subjectId) {
       const followsMidtermCatalog = subjectId === "community" || subjectId === "research";
       return QUESTION_BANK.filter(question => question.subjectId === subjectId
-        && (!question.batchOnly || followsMidtermCatalog && question.midtermLecturePractice)
+        && (!question.batchOnly || followsMidtermCatalog && question.midtermLecturePractice
+          || subjectId === "surgery" && question.surgeryExtraPractice)
         && (!followsMidtermCatalog || isQuestionAvailableInLecture(question, subjectId)));
     }
 
     function lectureTitlesForQuestion(question, subjectId) {
       const primary = question.lecture ? [question.lecture] : [];
       if (subjectId === "informatics") return question.informaticsLectures || primary;
+      if (subjectId === "surgery") return question.surgeryLectures || primary;
       if (subjectId !== "community" && subjectId !== "research") return primary;
       const catalog = subjectId === "community" ? window.GIFT445_COMMUNITY_CATALOG : window.GIFT445_RESEARCH_CATALOG;
       const assigned = subjectId === "community" ? new Set([...primary, ...(question.communitySeminars || [])]) : primary;
@@ -1516,7 +1520,7 @@
       if (subjectId === "community" || subjectId === "research") {
         return lectureTitlesForQuestion(question, subjectId).length > 0;
       }
-      return subjectId !== "surgery" || !question.hideFromLecture;
+      return subjectId !== "surgery" || ((!question.hideFromLecture || question.surgeryExtraPractice) && lectureTitlesForQuestion(question, subjectId).length > 0);
     }
 
     function renderSubjects() {
@@ -1600,7 +1604,7 @@
       const originalEntries = informaticsBank?.entries(QUESTION_BANK);
       const allPractice = informaticsBank ? informaticsBank.practice(originalEntries) : questions;
       const lectureCatalog = subjectId === "surgery"
-        ? (window.GIFT445_SURGERY_CATALOG || [])
+        ? (window.GIFT445_SURGERY_COURSE_CATALOG || window.GIFT445_SURGERY_CATALOG || [])
         : subjectId === "community"
           ? (window.GIFT445_COMMUNITY_CATALOG || [])
           : subjectId === "informatics"
@@ -1648,6 +1652,7 @@
         ${subjectId === "research" ? `<p class="source-note">Midterm lecture practice includes linked questions from both Gift banks, with explanations and checked lecture references. By Batch contains the complete original papers. Final lecture practice is a list of lecture names for later.</p>` : ""}
         ${subjectId === "radiology" ? `<p class="source-note">Midterm lecture practice follows the verified lecture list, with explanations and checked lecture references. By Batch contains the complete original papers. Final lecture practice is a list of lecture names for later.</p>` : ""}
         ${subjectId === "community" ? `<p class="source-note">Midterm lecture practice includes linked questions from both Gift banks, with explanations and checked lecture references. By Batch contains the complete original papers. Final lecture practice is a list of lecture names for later.</p>` : ""}
+        ${subjectId === "surgery" ? `<p class="source-note">Midterm follows the 445 schedule. Original Gift papers are under By Batch.</p>` : ""}
         ${(questions.length || assessments.length) ? `<section class="route-section">
           <div class="route-section-head"><h3>Quick Review</h3><p>Progress is saved on this device.</p></div>
           <div class="route-grid">
@@ -1703,8 +1708,8 @@
                 const groups = lectureGroups(assessment);
                 const sessionCount = groups.reduce((total, group) => total + group.lectures.length, 0);
                 const questionCount = informaticsBank ? informaticsBank.lecture(originalEntries, groups.flatMap(group => group.lectures), assessment).length
-                  : subjectId === "surgery" && assessment === "Midterm"
-                  ? questions.filter(question => !question.cycle && isQuestionAvailableInLecture(question, subjectId) && groups.some(group => group.lectures.includes(question.lecture))).length
+                  : subjectId === "surgery"
+                  ? questionsForAssessment(subjectId, assessment).filter(question => isQuestionAvailableInLecture(question, subjectId)).length
                   : subjectId === "informatics" && assessment === "Final"
                   ? questions.filter(question => groups.some(group => group.lectures.some(lecture => (question.informaticsLectures || [question.lecture]).includes(lecture)))).length
                   : questionsForAssessment(subjectId, assessment).length;
@@ -1848,8 +1853,9 @@
       const subject = SUBJECTS.find(item => item.id === subjectId);
       if (!subject) return;
       const informaticsBank = subjectId === "informatics" ? window.GIFT445_INFORMATICS_BANK : null;
-      const catalog = subjectId === "community" ? window.GIFT445_COMMUNITY_CATALOG : subjectId === "research" ? window.GIFT445_RESEARCH_CATALOG : null;
-      const orderedTitles = (catalog || []).filter(group => group.assessment === "Midterm").flatMap(group => group.lectures);
+      const catalog = subjectId === "community" ? window.GIFT445_COMMUNITY_CATALOG : subjectId === "research" ? window.GIFT445_RESEARCH_CATALOG : subjectId === "surgery" ? window.GIFT445_SURGERY_COURSE_CATALOG : null;
+      const orderedTitles = (catalog || []).filter(group => subjectId === "surgery" || group.assessment === "Midterm").flatMap(group => group.lectures);
+      const mixGroup = question => (subjectId === "surgery" ? question.surgeryPracticeAssessment : question.cycle) || "General";
       const eligible = (informaticsBank ? informaticsBank.entries(QUESTION_BANK) : questionsFor(subjectId)).filter(question => (informaticsBank ? question.lecture : lectureTitlesForQuestion(question, subjectId).length)
         && isQuestionAvailableInLecture(question, subjectId)
         && (!cycleFilter || question.cycle === cycleFilter));
@@ -1857,7 +1863,7 @@
       const grouped = new Map();
 
       questions.forEach(question => {
-        const cycle = question.cycle || "General";
+        const cycle = mixGroup(question);
         if (!grouped.has(cycle)) grouped.set(cycle, new Map());
         const lectures = grouped.get(cycle);
         const memberships = informaticsBank ? [question.lecture] : lectureTitlesForQuestion(question, subjectId);
@@ -1874,6 +1880,7 @@
       });
 
       const cycles = [...grouped.keys()].sort((a, b) => {
+        if (subjectId === "surgery") return ["Midterm", "Final"].indexOf(a) - ["Midterm", "Final"].indexOf(b);
         const aIndex = CYCLE_ORDER.indexOf(a);
         const bIndex = CYCLE_ORDER.indexOf(b);
         return (aIndex < 0 ? 999 : aIndex) - (bIndex < 0 ? 999 : bIndex) || a.localeCompare(b);
@@ -1920,7 +1927,10 @@
       function selectedLectureQuestions() {
         const selected = checks.filter(check => check.checked);
         const selectedKeys = new Set(selected.map(check => `${check.dataset.cycle}|${check.dataset.lecture}`));
-        const selectedQuestions = questions.filter(question => (informaticsBank ? [question.lecture] : lectureTitlesForQuestion(question, subjectId)).some(lecture => selectedKeys.has(`${question.cycle || ""}|${lecture}`)));
+        const selectedQuestions = questions.filter(question => (informaticsBank ? [question.lecture] : lectureTitlesForQuestion(question, subjectId)).some(lecture => {
+          const group = mixGroup(question);
+          return selectedKeys.has(`${group === "General" ? "" : group}|${lecture}`);
+        }));
         return { selected, selectedQuestions: informaticsBank ? informaticsBank.practice(selectedQuestions) : selectedQuestions };
       }
 
@@ -2034,7 +2044,7 @@
       if (subjectId === "radiology") return questionsFor(subjectId).filter(question => question.radiologyPracticeAssessment === assessment);
       if (subjectId === "informatics" && assessment === "Midterm") return questionsFor(subjectId).filter(question => question.assessment === "Midterm" || (question.informaticsPracticeScopes || []).includes("Midterm"));
       if (subjectId === "surgery") {
-        return questionsFor(subjectId).filter(question => question.assessment === assessment);
+        return questionsFor(subjectId).filter(question => (question.surgeryPracticeAssessment || question.assessment) === assessment);
       }
       return questionsFor(subjectId).filter(question => question.assessment === assessment || (question.sourceLocations || []).some(location => location.assessment === assessment));
     }
@@ -2561,7 +2571,7 @@
         if (scope && !scope.has(id)) continue;
         const question = questionById.get(id);
         if (!question || !quizScoreGrading(question).correct.size) continue;
-        rows.push({ question, entry, topic: question.cycle || question.lecture || "General" });
+        rows.push({ question, entry, topic: question.cycle || question.surgeryLectures?.[0] || question.lecture || "General" });
       }
       return rows.sort((a, b) => b.entry.lastMissedAt - a.entry.lastMissedAt || a.question.id.localeCompare(b.question.id));
     }
@@ -2777,6 +2787,19 @@
 
     function resumeNavigation() {
       const { subjectId, cycle, lecture, mode, assessment, batch } = appState.navigation;
+      if (subjectId === "surgery" && (mode === "lecture" || mode === "assessment")) {
+        const saved = questionById.get(appState.quiz.questionIds[appState.quiz.currentIndex]);
+        if (saved?.subjectId === subjectId && saved.surgeryPracticeAssessment) {
+          const lectures = lectureTitlesForQuestion(saved, subjectId);
+          if (mode === "lecture" && !lectures.includes(lecture)) {
+            if (lectures.length) return openLecture(subjectId, null, lectures[0], true);
+            return openCollection(subjectId, "assessment", saved.surgeryPracticeAssessment, null, true);
+          }
+          if (mode === "assessment" && assessment !== saved.surgeryPracticeAssessment) {
+            return openCollection(subjectId, mode, saved.surgeryPracticeAssessment, null, true);
+          }
+        }
+      }
       if (subjectId === "informatics" && window.GIFT445_INFORMATICS_BANK) {
         const sourceBank = window.GIFT445_INFORMATICS_BANK;
         const savedId = appState.quiz.questionIds[appState.quiz.currentIndex];
@@ -2849,8 +2872,8 @@
       }
     });
   </script>
-  <script src="site-language-ar.js?v=2"></script>
-  <script src="site-explanations-ar.js?v=4"></script>
-  <script src="site-language.js?v=3"></script>
+  <script src="site-language-ar.js?v=20261204-surgery"></script>
+  <script src="site-explanations-ar.js?v=20261204-surgery"></script>
+  <script src="site-language.js?v=20261204-surgery"></script>
 </body>
 </html>
