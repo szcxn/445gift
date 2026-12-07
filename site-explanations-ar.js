@@ -10912,8 +10912,8 @@ window.GIFT445_ARABIC_EXPLANATIONS = {
     "arabic": "يرمز [[ALARA]] إلى [[As Low As Reasonably Achievable]]، أي تحسين طريقة الفحص للحصول على المعلومات اللازمة عند أدنى جرعة ممكنة بشكل معقول. الخيار [[B]] يذكر التعريف. أما [[A]] فيصف مبدأ التبرير، أي تحديد ما إذا كانت فائدة التعرّض تكفي لإجرائه أصلًا."
   },
   "radiology-midterm-438-q067": {
-    "english": "The lecture identifies the 5-gauss line as the boundary relevant to MRI magnetic-field precautions. This is a magnetic-field strength, not the physical size or radius of the room. Ferromagnetic objects require controlled access because the magnet can pull them toward the scanner.",
-    "arabic": "تحدّد المحاضرة خط [[5 gauss]] بوصفه الحدّ المتعلّق باحتياطات المجال المغناطيسي للرنين. يُقاس هذا الحد بقيمة المجال، ولا يدلّ على حجم الغرفة أو نصف قطرها. يُضبط دخول الأجسام القابلة للانجذاب مغناطيسيًا لأن المغناطيس قد يجذبها نحو الجهاز."
+    "english": "The lecture and Gift use the historical 5-gauss line. Gauss measures magnetic field strength. The 2026 ACR manual uses 9 gauss for the static fringe-field boundary relevant to certain devices. Neither number marks a universal distance at which loose metal becomes a projectile.",
+    "arabic": "تذكر المحاضرة والقيفت الحدّ التاريخي البالغ [[5 gauss]]. الغاوس وحدة لشدّة المجال المغناطيسي. يستخدم دليل الكلية الأمريكية للأشعة لعام [[2026]] حدّ [[9 gauss]] عند تحديد نطاق المجال المتسرّب الذي قد يؤثر في بعض الأجهزة. ولا يحدّد أيّ من الرقمين مسافة ثابتة تبدأ عندها الأجسام المعدنية بالاندفاع نحو المغناطيس."
   },
   "radiology-midterm-438-q070": {
     "english": "Increasing the distance from the X-ray source reduces exposure. A dosimeter records exposure but does not absorb enough radiation to protect the wearer. Spending more time near an active source increases, rather than reduces, dose.",
@@ -13376,8 +13376,8 @@ window.GIFT445_ARABIC_EXPLANATIONS = {
     "arabic": "تُظهر صورتا الدماغ بالتباين تعزّزًا يتتبّع السحايا أو الأثلام القشريّة، وهو نمط يوافق التهاب السحايا في هذا السياق السريري. لا تحدّد الصورة الكائن المسبّب، ولم يسجّل البنك الأصلي مفتاحًا."
   },
   "batch-radiology-final-441-q047": {
-    "english": "The two images show the breasts in an oblique projection with conspicuous posterior pectoral muscle shadows. This is compatible with paired mediolateral oblique views. The recall provides no choices or key.",
-    "arabic": "تُظهر الصورتان الثديين بإسقاط مائل مع وضوح ظلّ العضلة الصدريّة خلفهما. يتوافق ذلك مع الإسقاط المائل الإنسي الوحشي [[(MLO)]] لكلٍّ من الثديين. لم تُستعد خيارات أو مفتاح لهذا السؤال."
+    "english": "The pectoral muscles form an oblique posterior border on both mammograms. This identifies paired mediolateral oblique (MLO) views. The Gift lists MLO as the sole choice and leaves the answer key blank.",
+    "arabic": "تظهر العضلة الصدرية خلف نسيج كل ثدي بحافة مائلة، وهي علامة تساعد على تمييز صورتي الماموغرام بالوضعية الإنسية الوحشية المائلة [[(MLO)]]. هذه هي الوضعية الوحيدة الواردة في القيفت، وخانة الإجابة فارغة."
   },
   "batch-radiology-final-441-q048": {
     "english": "One panel shows rim enhancement and the diffusion-weighted image shows bright central signal in the lesion. In the setting of fever and headache, central restricted diffusion strongly favors an abscess. An ADC map is used to confirm true restriction. No key was recorded.",
@@ -13392,12 +13392,12 @@ window.GIFT445_ARABIC_EXPLANATIONS = {
     "arabic": "يشير السهم إلى بنية مستديرة عديمة الصدى بجوار الدرقية. يوحي المركز الداكن والتعزّز الخلفي بوجود سائل. لا تكفي صورة واحدة غير معنونة لتحديد ما إذا كانت كيسة درقيّة أو وعاءً أو بنية أخرى. قد يفيد الدوبلر أو مقطع آخر."
   },
   "batch-radiology-final-441-q051": {
-    "english": "The lumbar images depict abnormalities within the spinal canal. The recall asks only “what do you see,” with no named target, options or key, so assigning an exact lesion type from these screenshots would overstate the evidence.",
-    "arabic": "تُظهر صور الفقرات القطنيّة شذوذًا داخل القناة الشوكيّة. يسأل النص المستعاد «ماذا ترى؟» بلا معلم محدّد أو خيارات أو مفتاح. تحديد نوع الآفة بدقة من هذه اللقطات يتجاوز ما تثبته الصور."
+    "english": "The two red arrows on the axial MRI point to two halves of the spinal cord. The sagittal image shows that the cord ends unusually low. The same images appear on page 9 of the spine lecture, which identifies a split cord (diastematomyelia). This is the only choice in the Gift, and the answer key is blank.",
+    "arabic": "يشير السهمان الأحمران في المقطع العرضي إلى انقسام الحبل الشوكي إلى نصفين، ويظهر في المقطع السهمي أن نهايته أخفض من المعتاد. تعرض محاضرة العمود الفقري الصورتين نفسيهما في الصفحة [[9]] وتسمّي الحالة انشطار الحبل الشوكي [[(diastematomyelia)]]. هذا هو الخيار الوحيد الوارد في القيفت، وخانة الإجابة فارغة."
   },
   "batch-radiology-final-441-q052": {
-    "english": "Most breast carcinomas arise in the terminal duct–lobular unit. A question asking for a breast quadrant instead usually refers to the upper outer quadrant. The recall has no answer choices or key and never specifies which meaning of “site” is intended.",
-    "arabic": "تنشأ معظم سرطانات الثدي من الوحدة القنويّة الفصيصيّة النهائيّة. وإذا كان السؤال عن أحد أرباع الثدي، فالربع العلوي الخارجي هو المقصود غالبًا. لا يتضمّن النص المستعاد خيارات أو مفتاحًا، ولم يحدّد معنى «الموضع»."
+    "english": "The sole recorded choice names the terminal duct. This points to the terminal duct–lobular unit, where most breast carcinomas originate. If a question asks for a quadrant instead, it is asking about location within the breast. This recall gives no answer key.",
+    "arabic": "الخيار الوحيد يذكر القناة النهائية، والمقصود الوحدة القنوية الفصيصية النهائية التي تنشأ فيها معظم سرطانات الثدي. السؤال عن ربع الثدي يختبر الموقع التشريحي، أما هذا الخيار فيصف النسيج الذي ينشأ منه الورم. لم يُسجَّل مفتاح للإجابة."
   },
   "batch-radiology-final-441-q053": {
     "english": "Dense bands at the superior and inferior vertebral endplates create the rugger-jersey appearance. The classic association is renal osteodystrophy from secondary hyperparathyroidism.",
@@ -22043,3 +22043,5 @@ window.GIFT445_ARABIC_OBJECTIONS = {
   "No Gift answer is given. The question supplies only two thresholds and no definition of the measurement.": "لم يذكر القيفت إجابة. النص لا يورد سوى عتبتين ولا يحدّد ما الذي يجري قياسه.",
   "The source records a phrase about stone formation without a clinical scenario or alternatives.": "يسجّل المصدر عبارة عن تكوّن الحصوات دون سياق سريري أو خيارات بديلة."
 };
+
+window.GIFT445_LOCALIZE_MEDICINE_INTEGRITY?.();

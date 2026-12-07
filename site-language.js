@@ -5,12 +5,13 @@
   const lectureTitles = new Set([
     ...(typeof QUESTION_BANK === "undefined" ? [] : QUESTION_BANK.flatMap(question =>
       [question.lecture, ...(question.informaticsLectures || []), ...(question.communitySeminars || [])])),
-    ...["SURGERY", "COMMUNITY", "INFORMATICS", "RESEARCH", "RADIOLOGY"].flatMap(subject =>
+    ...["MEDICINE", "SURGERY", "COMMUNITY", "INFORMATICS", "RESEARCH", "RADIOLOGY"].flatMap(subject =>
       (window[`GIFT445_${subject}_CATALOG`] || []).flatMap(group => group.lectures)),
     ...(window.GIFT445_SURGERY_COURSE_CATALOG || []).flatMap(group => group.lectures),
     ...Object.values(window.GIFT445_COMMUNITY_LECTURE_LABELS || {}),
     ...Object.values(window.GIFT445_RESEARCH_LECTURE_LABELS || {})
   ].filter(Boolean));
+  const subjectNames = new Set(typeof SUBJECTS === "undefined" ? [] : SUBJECTS.map(subject => subject.name));
 
   function translateTopic(topic) {
     const translated = translate(topic);
@@ -21,6 +22,10 @@
     [/^(\d+) questions?$/, (_, count) => `عدد الأسئلة: ${count}`],
     [/^(\d+) of (\d+) source questions$/, (_, current, total) => `${current} من أصل ${total} سؤالًا`],
     [/^(\d+) source entries$/, (_, count) => `عدد الأسئلة في المصدر: ${count}`],
+    [/^(\d+) original entries$/, (_, count) => `عدد الأسئلة في القيفت الأصلي: ${count}`],
+    [/^(\d+) Gift (Midterm|Final)$/, (_, count, exam) => `من قيفت ${translate(exam)}: ${count}`],
+    [/^Repeated question · Batches: ([\d, ]+)$/, (_, batches) => `تكرّر في دفعات ${batches.split(", ").join("، ")}`],
+    [/^Repeated question · Batch: (\d+)$/, (_, batch) => `تكرّر في قيفت دفعة ${batch}`],
     [/^(\d+) unique questions$/, (_, count) => `عدد الأسئلة المختلفة: ${count}`],
     [/^(Question|Entry) (\d+) of (\d+)$/, (_, type, index, total) => `${type === "Entry" ? "البند" : "السؤال"} ${index} من ${total}`],
     [/^(\d+) of (\d+)$/, (_, index, total) => `${index} من ${total}`],
@@ -118,15 +123,15 @@
   // Limit localization to UI text. Never scan stems, options, lab results, or lecture quotations.
   const uiSelectors = [
     ".brand-copy > span", "#save-status", ".hero-copy h1", ".hero-copy .intro", ".hero-point",
-    ".section-heading h2", ".section-heading p", ".subject-card p", ".card-footer > span:first-child",
+    ".section-heading h2", ".section-heading p", ".subject-card h3", ".subject-card p", ".card-footer > span:first-child",
     ".resume-copy > *", ".resume-actions button", ".workspace-label", ".workspace-head h2",
-    ".workspace-path > span", ".workspace-path button:not([data-action=subject])", ".workspace > .source-note", ".route-section-head > *", ".route-card > strong",
+    ".workspace-path > span", ".workspace-path button", ".workspace > .source-note", ".route-section-head > *", ".route-card > strong",
     ".route-card > span", ".batch-toggle-copy > *", ".lecture-mix-group h3", ".lecture-mix-option strong",
     ".lecture-mix-option small", ".lecture-mix-summary > *", ".empty-state strong", ".empty-state p",
     ".quiz-progress", ".quiz-progress strong", ".text-button", ".primary-button",
-    ".question-meta > span",
+    ".question-meta > span", ".repeat-note",
     ".question-table-note", ".question-source-table caption", ".question-image-link span", ".radiology-choice-links a",
-    ".answer-summary", ".medicine-objection > strong", ".medicine-feedback .source-note",
+    ".medicine-feedback .source-note",
     ".review-opinion > strong",
     ".mistakes-panel-copy > *", ".mistakes-filters label", ".mistakes-filters option",
     ".mistakes-note", ".mistakes-weak-topic", ".mistakes-weak-topic strong", ".mistakes-item-copy p",
@@ -156,7 +161,8 @@
   function localizeUi() {
     for (const element of page.querySelectorAll(uiSelectors)) {
       if (element.closest(referenceSelector)) continue;
-      if (lectureTitles.has(element.textContent.trim())) {
+      const name = element.textContent.trim();
+      if (lectureTitles.has(name) || subjectNames.has(name)) {
         element.lang = "en";
         element.dir = "ltr";
         continue;
@@ -188,6 +194,45 @@
         const value = element.getAttribute(name);
         if (value) localizeProperty(element, name, value, text => element.setAttribute(name, text));
       }
+    }
+  }
+
+  const answerParts = new WeakMap();
+  function localizeAnswerLabels() {
+    for (const element of page.querySelectorAll(".answer-summary, .medicine-objection > strong")) {
+      const saved = answerParts.get(element);
+      if (saved && element.firstChild === saved.label) {
+        if (language === "ar") continue;
+        element.textContent = saved.original;
+        element.classList.remove("bilingual-answer");
+        answerParts.delete(element);
+      }
+      if (language !== "ar" || element.childElementCount) continue;
+      const original = element.textContent;
+      const match = /^(Gift answer|Q Bank answer|Gift key|Reference answer|Reviewed answer|Suggested answer):\s*(.*)$/s.exec(original);
+      if (!match) continue;
+      // The legacy key line appends a grading status. Separate only a known UI suffix.
+      const suffix = / · (used for bank-based practice|not scored|needs review|reference answer only)$/.exec(match[2]);
+      const value = suffix ? match[2].slice(0, suffix.index) : match[2];
+      const label = document.createElement("span");
+      label.lang = "ar";
+      label.dir = "rtl";
+      label.textContent = translate(match[1] + ":");
+      const answer = document.createElement("bdi");
+      const unavailable = value === "Not provided";
+      answer.lang = unavailable ? "ar" : "en";
+      answer.dir = unavailable ? "rtl" : "ltr";
+      answer.textContent = unavailable ? translate(value) : value;
+      element.classList.add("bilingual-answer");
+      element.replaceChildren(label, " ", answer);
+      if (suffix) {
+        const status = document.createElement("small");
+        status.lang = "ar";
+        status.dir = "rtl";
+        status.textContent = translate(suffix[1]);
+        element.append(" ", status);
+      }
+      answerParts.set(element, { original, label });
     }
   }
 
@@ -247,6 +292,7 @@
   function refresh() {
     observer.disconnect();
     localizeUi();
+    localizeAnswerLabels();
     localizeExplanations();
     if (language === "ar") {
       observer.observe(page, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["aria-label"] });

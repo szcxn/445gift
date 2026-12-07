@@ -85,7 +85,7 @@ test('The latest updates announce the Surgery revision and keep the three most r
   assert.match(entries[3][2], /إضافة دفعة ٤٤٤/);
 });
 
-test('Arabic reviews match the displayed explanations and cover the translated midterm sets', () => {
+test('Arabic reviews match the displayed explanations across both Medicine and Radiology exams and the translated sets', () => {
   const functions = [
     'deduplicateQuestions', 'renderQuestion', 'escapeHtml', 'sourceAnswers', 'gradingAnswersForQuestion',
     'newestQuestionBatch', 'batchDisplayName', 'renderSourceTables', 'isMissingSourceOption',
@@ -180,7 +180,7 @@ test('Arabic reviews match the displayed explanations and cover the translated m
       checkLectureReviews(matches, lecture);
     }
   }
-  for (const subject of ['research', 'radiology', 'surgery', 'community']) {
+  for (const subject of ['medicine', 'research', 'radiology', 'surgery', 'community']) {
     checkLectureReviews(bank.filter(question => question.subjectId === subject), `${subject} bank`);
   }
   checkLectureReviews(bank.filter(question => question.subjectId === 'informatics' && displayedReview(question).english),
@@ -199,11 +199,12 @@ test('Arabic reviews match the displayed explanations and cover the translated m
     assert.ok(questions.length > 0, lecture);
     for (const question of questions) {
       const { english, objection } = displayedReview(question);
+      assert.ok(english, question.id);
       assert.ok(byEnglish.has(english), question.id);
-      if (objection && ![
+      if (objection && (['medicine', 'radiology'].includes(question.subjectId) || ![
         'No supporting passage from MED445 has been verified for this question.',
         'No verified lecture passage is attached to this explanation.'
-      ].includes(objection)) {
+      ].includes(objection))) {
         assert.match(window.GIFT445_ARABIC_OBJECTIONS[objection], /\p{Script=Arabic}/u, question.id);
       }
     }

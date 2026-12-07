@@ -31,7 +31,8 @@ test('Medicine exposes the complete resit paper as its own ordered batch', () =>
   assert.equal(context.batchCountLabel('medicine', 'Midterm', '444-resit'), '60 questions · Original batch');
   assert.equal(context.questionsForBatch('medicine', 'Midterm', '444').length, 33);
   assert.equal(context.questionsForBatch('medicine', 'Final', '444-resit').length, 0);
-  assert.ok(context.questionsFor('medicine').every(q => !q.id.startsWith('medicine-midterm-resit-444-')));
+  assert.deepEqual(Array.from(context.questionsFor('medicine').filter(q => q.id.startsWith('medicine-midterm-resit-444-')), q => q.id), Array.from(resit, q => q.id));
+  assert.ok(resit.every(q => q.medicineLectureEligible && q.medicineLectureTerm === 'Midterm'));
   assert.deepEqual(Array.from(resit, q => q.sourceLocations[0].questionNumber), Array.from({ length: 60 }, (_, index) => index + 1));
   assert.deepEqual(Object.fromEntries([...new Set(resit.map(q => q.cycle))]
     .map(cycle => [cycle, resit.filter(q => q.cycle === cycle).length])),

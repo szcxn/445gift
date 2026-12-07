@@ -93,4 +93,26 @@ function rejectRawScreenshot(directory){for(const item of fs.readdirSync(directo
 rejectRawScreenshot(root);
 assert.ok(byId.get('radiology-midterm-432-q002').radiologySourceIntegrity.sourceImages[0].privacyRedactions.length,'Potential identifier in a non-diagnostic margin was not removed');
 assert.match(html,/حدثوا الصفحة بشكل دوري عشان توصلكم التحديثات/);
+
+// Exercise the reviewed bank used by the student-facing routes, including batch-only entries.
+const radiologySourceRows = live.window.GIFT445_EXTEND_BATCH_BANK(questions).filter(q => q.subjectId === 'radiology');
+const reviewedRadiology = new Map(live.window.GIFT445_REVIEW_SITE_CONTENT(radiologySourceRows).map(q => [q.id, q]));
+for (const [id, giftKey, reviewedAnswer] of [
+  ['radiology-midterm-435-q006', ['A', 'C'], ['C']],
+  ['radiology-final-432-q034', ['A', 'B'], ['B']]
+]) {
+  const question = reviewedRadiology.get(id);
+  assert.deepEqual(plain(question.sourceAnswer), giftKey, id);
+  assert.deepEqual(plain(question.radiologyReview.answers), reviewedAnswer, id);
+  assert.deepEqual(plain(question.giftReview.gradingAnswers), [], id);
+}
+const splitCord = reviewedRadiology.get('batch-radiology-final-441-q051');
+assert.equal(splitCord.options[0].text, 'Diastematomyelia');
+assert.equal(splitCord.sourceAnswer, null);
+assert.deepEqual(plain(splitCord.giftReview.gradingAnswers), []);
+assert.equal(splitCord.radiologyReview.evidence.page, 9);
+assert.match(splitCord.radiologyReview.evidence.quote, /split low lying cord/i);
+assert.match(splitCord.radiologyReview.explanation, /two red arrows/i);
+assert.equal(hash(fs.readFileSync(path.join(root, splitCord.radiologyReview.evidence.image))), splitCord.radiologyReview.evidence.imageSha256);
+assert.match(live.window.GIFT445_ARABIC_EXPLANATIONS[splitCord.id].arabic, /انشطار الحبل الشوكي/);
 console.log(`PASS: Radiology ${questions.length} MID-topic source occurrences; ${clicks} answer clicks/revisits; 15 MID/13 empty Final lecture names; immutable Gift keys and original exam labels; faithful Word crops, image-only choices and source evidence; all earlier subjects unchanged.`);

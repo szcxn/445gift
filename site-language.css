@@ -63,6 +63,33 @@ html[lang="ar"] .has-arabic-explanation { display: none; }
 .medical-ar-copy { font-size: 16px; line-height: 1.85; }
 .medical-ar-copy bdi { font-family: Inter, "Segoe UI", Arial, sans-serif; }
 
+html[lang="ar"] .hero h1 { line-height: 1.3; letter-spacing: 0; }
+html[lang="ar"] .workspace-head h2 { line-height: 1.4; }
+html[lang="ar"] .card-arrow { scale: -1 1; }
+html[lang="ar"] .batch-toggle-icon { margin-left: 0; margin-inline-start: 14px; }
+html[lang="ar"] .footer-meta { text-align: start; }
+html[lang="ar"] .question-source-table caption[data-site-ui-ar] { direction: rtl; text-align: start; }
+html[lang="ar"] :is(.question-card, .medicine-feedback, .workspace-head > div) { min-width: 0; }
+html[lang="ar"] .quiz-result-percent { direction: ltr; unicode-bidi: isolate; }
+html[lang="ar"] .medical-ar-copy { overflow-wrap: anywhere; }
+html[lang="ar"] .medicine-feedback > .source-note[lang="ar"] { color: var(--muted); font-size: 13px; }
+html[lang="ar"] .bilingual-answer {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  direction: rtl;
+  text-align: start;
+}
+html[lang="ar"] .bilingual-answer > bdi {
+  width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+html[lang="ar"] .bilingual-answer > bdi[lang="en"] {
+  font-family: Inter, "SF Pro Text", "Segoe UI", Arial, sans-serif;
+}
+html[lang="ar"] .bilingual-answer > small { color: var(--muted); font-weight: 500; }
+
 @media (max-width: 480px) {
   .language-switch button { padding-inline: 7px; font-size: 11px; }
   .topbar:has(.language-switch:not([hidden])) .brand { gap: 7px; }

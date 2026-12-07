@@ -46,7 +46,10 @@
       window.GIFT445_APPLY_SURGERY_COURSE_SCOPE,
       window.GIFT445_UPDATE_SURGERY_REFERENCES,
       window.GIFT445_REVIEW_CURRENT_COMMUNITY,
-      window.GIFT445_REVIEW_COMMUNITY_MID_SEMINARS
+      window.GIFT445_REVIEW_COMMUNITY_MID_SEMINARS,
+      window.GIFT445_REVIEW_MEDICINE_INTEGRITY,
+      window.GIFT445_PLACE_MEDICINE_LECTURES,
+      window.GIFT445_REVIEW_MEDICINE_FINAL_SOURCES
     ];
     const reviewed = reviews.filter(Boolean).reduce((questions, review) => review(questions), bank);
     changedOptions.clear();

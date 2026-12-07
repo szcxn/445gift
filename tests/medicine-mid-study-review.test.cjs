@@ -90,7 +90,7 @@ for (const question of mid) {
       const correct = question.giftReview.gradingAnswers.includes(button.dataset.option);
       assert.equal(button.classes.has('correct'), correct, question.id);
       const result = output.match(new RegExp(`<button class="(option-button[^\"]*)"[^>]*data-option="${button.dataset.option}"`));
-      if (!question.options.find(option => option.id === button.dataset.option).text.trim()) {
+      if (renderer.isMissingSourceOption(question.options.find(option => option.id === button.dataset.option).text, 'medicine')) {
         assert.equal(result, null, `An absent source option must not become an empty button: ${question.id}`);
         continue;
       }
