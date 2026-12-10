@@ -179,8 +179,9 @@ for (const [relative, metadata] of Object.entries(assets)) {
   if (metadata.unit !== 'paragraph') assert.ok(metadata.page <= metadata.sourcePageCount, `${relative}: source position out of range`);
 }
 
+// Check the original evidence module independently of the newer Team reference selection.
 const renderer = {
-  window: context.window,
+  window: { ...context.window, GIFT445_PREFERRED_MEDICINE_SOURCE: undefined },
   QUESTION_BANK: questions,
   SUBJECTS: Object.keys(baseline.subjects).map(id => ({id, name: id})),
   appState: {navigation: {mode: 'lecture', assessment: null}, quiz: {answers: {}, questionIds: [], currentIndex: 0}},

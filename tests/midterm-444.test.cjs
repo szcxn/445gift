@@ -30,7 +30,7 @@ function buildRuntime(includeGift) {
 
   for (const name of [
     'deduplicateQuestions', 'questionsFor', 'questionsForBatch', 'questionsForAssessment', 'lectureTitlesForQuestion','lectureDisplayName','isQuestionAvailableInLecture',
-    'renderQuestion', 'renderSourceTables', 'renderInformaticsFinalExplanation', 'renderReferenceDetails',
+    'renderQuestion', 'renderSourceTables', 'renderInformaticsFinalExplanation', 'renderReferenceDetails', 'renderMedicine445Source',
     'sourceAnswers', 'gradingAnswersForQuestion', 'batchDisplayName', 'newestQuestionBatch', 'isMissingSourceOption'
   ]) loadFunction(name);
   const bankStart = html.indexOf('    const QUESTION_BANK =');
