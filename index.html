@@ -2043,7 +2043,7 @@
       const questions = questionsForBatch(subjectId, assessment, batch);
       const originalCount = window.GIFT445_BATCH_SOURCE_COUNTS?.[subjectId]?.find(source => source.assessment === assessment && String(source.batch) === String(batch))?.count;
       if (subjectId === "medicine" && assessment === "Midterm" && batch === "444" && questions.length > originalCount) {
-        return `${questionCountLabel(questions.length)} · ${originalCount} Gift + ${questions.length - originalCount} practice`;
+        return questionCountLabel(questions.length);
       }
       if (Number.isFinite(originalCount)) return questions.length === originalCount ? `${questionCountLabel(questions.length)} · Original batch` : `${questions.length} of ${originalCount} source questions${questions.length ? "" : " · None in current scope"}`;
       if (subjectId === "surgery") return questionCountLabel(questions.length);
@@ -2231,7 +2231,6 @@
         <article class="question-card" data-question-card="${question.id}">
           <div class="question-meta"><span>${giftLocation && appState.navigation.mode === "batch" ? `Entry ${index + 1} of ${total}` : `Question ${index + 1} of ${total}`}</span><span>${escapeHtml(questionMeta)}</span></div>
           ${giftLocation ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>${giftLocation.url ? `<a href="${escapeHtml(giftLocation.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(giftLocation.title)} ↗</a>` : escapeHtml(giftLocation.title)} · ${escapeHtml(giftLocation.number)}${giftLocation.paragraph ? ` · ${escapeHtml(giftLocation.paragraph)}` : ""}${giftLocation.repeated ? " · Also appears elsewhere in Gift" : ""}</p>` : ""}
-          ${question.sourceLabel === "444IM practice" ? '<p class="source-note" data-reference-content><span class="en">444IM · Reconstructed practice question</span><span class="ar" lang="ar" dir="rtl">سؤال تدريبي مُعاد الصياغة من ملف <bdi>444IM</bdi></span></p>' : ""}
           ${question.giftPdf ? `<p class="source-note" lang="en" dir="ltr" data-reference-content><a href="${escapeHtml(question.giftPdf.url)}" target="_blank" rel="noopener noreferrer">Source PDF ↗</a> · Q${sourceLocations[0].sourceNumber ?? sourceLocations[0].questionNumber} · p. ${question.giftPdf.page}${question.giftPdf.endPage > question.giftPdf.page ? `–${question.giftPdf.endPage}` : ""}</p>` : ""}
           <p class="question-stem${question.giftPdf ? " has-source-lines" : ""}" lang="en" dir="ltr">${escapeHtml(question.stem)}</p>
           ${renderSourceTables(question)}
@@ -2288,7 +2287,7 @@
         for (const quote of passage.quoteParts || [passage.quote]) if (quote && !group.excerpts.includes(quote)) group.excerpts.push(quote);
       }
       return `<div class="medicine-feedback" lang="en" dir="ltr">
-        <p class="answer-summary">${question.sourceLabel === "444IM practice" ? "Q Bank answer" : "Gift answer"}: ${key.length ? answerText(key) : "Not provided"}</p>
+        <p class="answer-summary">Gift answer: ${key.length ? answerText(key) : "Not provided"}</p>
         ${bankNote ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>Original bank note: ${escapeHtml(bankNote)}</p>` : ""}
         ${!canScore ? `<p class="source-note">Not scored: ${escapeHtml(question.giftReview?.ungradedReason || "The original question is incomplete.")}</p>` : ""}
         ${different || review.objection ? `<div class="medicine-objection">${different ? `<strong>${review.confidence === "supported" ? "Reviewed answer" : "Suggested answer"}: ${answerText(review.answers)}</strong>` : ""}${review.objection ? `<p data-medical-explanation="objection" lang="en" dir="ltr">${escapeHtml(review.objection)}</p>` : ""}</div>` : ""}

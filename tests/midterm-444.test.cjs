@@ -79,7 +79,7 @@ test('all added questions reveal a Gift key, an individual explanation, and evid
     const review = question.midterm444Review;
     const feedback = after.renderQuestion(question, 0, 1, question.options[0].id);
     assert.match(feedback, /answer-panel visible/, question.id);
-    assert.match(feedback, question.sourceLabel === "444IM practice" ? /Q Bank answer:/ : /Gift answer:/, question.id);
+    assert.match(feedback, /Gift answer:/, question.id);
     assert.match(feedback, /<strong>Explanation<\/strong>/, question.id);
     assert.match(feedback, />Source PDF ↗</, question.id);
     assert.ok(review.evidence.length || review.references.length, question.id);
@@ -127,5 +127,6 @@ test('Medicine 444 keeps the 33 Gift entries and appends each reconstructed case
   const ecg = practice[2];
   assert.ok(fs.existsSync(path.join(root,ecg.images[0])));
   assert.match(after.renderQuestion(ecg,35,51),/Teaching ECG substituted/);
+  assert.doesNotMatch(after.renderQuestion(ecg,35,51),/Reconstructed practice question|سؤال تدريبي/);
   assert.match(after.renderQuestion(original[25],25,51,'B'),/Duodenal ulcer/);
 });
