@@ -136,7 +136,7 @@ test('Arabic reviews match the displayed explanations across both Medicine and R
   };
   const ids = Object.entries(routes).flatMap(([subject, batches]) => batches.flatMap(batch =>
     window.GIFT445_ORIGINAL_BATCH_INDEX[subject][`Midterm|${batch}`]));
-  assert.equal(ids.length, 393);
+  assert.equal(ids.length, 411);
   for (const id of ids) {
     assert.ok(translations[id], id);
     const { objection } = displayedReview(byId.get(id));

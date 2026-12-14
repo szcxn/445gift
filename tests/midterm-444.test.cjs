@@ -6,7 +6,7 @@ const { test } = require('node:test');
 
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const expected = { community: 17, research: 25, medicine: 33, surgery: 48, radiology: 35 };
+const expected = { community: 17, research: 25, medicine: 51, surgery: 48, radiology: 35 };
 const plain = value => JSON.parse(JSON.stringify(value));
 
 function buildRuntime(includeGift) {
@@ -47,7 +47,7 @@ const newQuestions = after.QUESTION_BANK.filter(question => question.midterm444R
 test('new Gift sets preserve original occurrences and existing batch routes', () => {
   const existingAfter = after.QUESTION_BANK.filter(question => !question.midterm444Review);
   assert.equal(JSON.stringify(existingAfter), JSON.stringify(before.QUESTION_BANK));
-  assert.equal(newQuestions.length, 158);
+  assert.equal(newQuestions.length, 176);
   assert.equal(after.questionsForBatch('surgery', 'Midterm', '444').length, 104);
   assert.equal(after.questionsForBatch('informatics', 'Midterm', '444').length, 34);
   assert.equal(after.batchDisplayName('surgery', '444-gift'), 'Gift 444');
@@ -79,7 +79,7 @@ test('all added questions reveal a Gift key, an individual explanation, and evid
     const review = question.midterm444Review;
     const feedback = after.renderQuestion(question, 0, 1, question.options[0].id);
     assert.match(feedback, /answer-panel visible/, question.id);
-    assert.match(feedback, /Gift answer:/, question.id);
+    assert.match(feedback, question.sourceLabel === "444IM practice" ? /Q Bank answer:/ : /Gift answer:/, question.id);
     assert.match(feedback, /<strong>Explanation<\/strong>/, question.id);
     assert.match(feedback, />Source PDF ↗</, question.id);
     assert.ok(review.evidence.length || review.references.length, question.id);
@@ -107,4 +107,25 @@ test('all added questions reveal a Gift key, an individual explanation, and evid
   assert.match(feedback, /Gift answer: B — Renal ultrasound/);
   assert.match(feedback, /Reviewed answer: A — Voiding cystourethrogram/);
   assert.doesNotMatch(feedback, /option-button selected incorrect/);
+});
+
+test('Medicine 444 keeps the 33 Gift entries and appends each reconstructed case once', () => {
+  const batch = Array.from(after.questionsForBatch('medicine','Midterm','444'));
+  const original = batch.slice(0,33);
+  const practice = batch.slice(33);
+  assert.deepEqual(original.map(q=>q.id), Array.from({length:33}, (_,i)=>'medicine-midterm-444-gift-q'+String(i+1).padStart(2,'0')));
+  assert.equal(new Set(practice.map(q=>q.lecture)).size,12);
+  assert.equal(practice.map(q=>q.sourceAnswer).join(''),'ACCCABCCCCCCCBCCCB');
+  for(const [i,q] of practice.entries()){
+    assert.equal(q.sourceLocations[0].sourceNumber,i+1);
+    assert.equal(q.options.length,4);
+    assert.ok(q.medicineLectureEligible);
+    assert.equal(q.medicineLectureTerm,'Midterm');
+    assert.ok(fs.existsSync(path.join(root,q.giftPdf.url.split('#')[0])));
+    assert.ok(fs.existsSync(path.join(root,q.midterm444Review.evidence[0].image)));
+  }
+  const ecg = practice[2];
+  assert.ok(fs.existsSync(path.join(root,ecg.images[0])));
+  assert.match(after.renderQuestion(ecg,35,51),/Teaching ECG substituted/);
+  assert.match(after.renderQuestion(original[25],25,51,'B'),/Duodenal ulcer/);
 });

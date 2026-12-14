@@ -55,7 +55,7 @@ test("all Medicine lecture routes match the MED445 course sequence and open the 
   }
   assert.deepEqual(totals, {Midterm: 27, Final: 34});
   assert.equal(offered.size, cards.filter(q => q.medicineLectureEligible).length);
-  assert.equal(offered.size, 1488);
+  assert.equal(offered.size, 1506);
   assert.deepEqual(Array.from(catalog.find(g => g.block === "Nephrology").lectures).slice(3, 5), ["Potassium and Calcium Disorders", "Acute Kidney Injury"]);
   assert.equal(catalog.find(g => g.block === "Gastroenterology").lectures[0], "Liver Cirrhosis and Complications");
   assert.ok(catalog.find(g => g.block === "Rheumatology").lectures.includes("Osteoarthritis / Gout"));
@@ -67,7 +67,7 @@ test("lecture placements preserve separate Gift forms and every original exam in
     assert.deepEqual(Array.from(context.questionsForBatch("medicine", exam, batch), q => q.id), Array.from(ids), key);
   }
   assert.equal(Object.keys(indexed).length, 28);
-  assert.equal(Object.values(indexed).flat().length, 1553);
+  assert.equal(Object.values(indexed).flat().length, 1571);
   assert.ok(indexed["Midterm|444-resit"].every(id => cards.some(q => q.id === id && q.medicineLectureEligible)));
   assert.equal(byId.get("medicine-final-441-mixed-medicine-q015").lecture, "Diabetes Mellitus Type 2");
   assert.equal(byId.get("medicine-midterm-431-nephrology-q039").cycle, "Nephrology");
@@ -97,5 +97,5 @@ test("every original Medicine occurrence linked to a lecture is represented exac
     else assert.ok(!represented.has(key), id);
   }
   assert.deepEqual(represented, expected);
-  assert.equal(represented.size, 1512);
+  assert.equal(represented.size, 1530);
 });

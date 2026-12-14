@@ -1,5 +1,5 @@
 // Student-facing Arabic text is matched to the entire English review before display.
-Object.assign(window.GIFT445_ARABIC_EXPLANATIONS, {
+Object.assign(window.GIFT445_ARABIC_EXPLANATIONS, window.GIFT445_MEDICINE_444_TRANSLATIONS || {}, {
   "medicine-midterm-443-pulmonary-q017": {
     "english": "Right-ventricular dysfunction raises concern, but a single systolic pressure of exactly 90 does not establish persistent shock. I favor anticoagulation with close monitoring unless shock, sustained hypotension, or deterioration is confirmed. Systemic thrombolysis is appropriate for high-risk unstable PE when bleeding risk permits, rather than for RV dysfunction alone.",
     "arabic": "اضطراب وظيفة البطين الأيمن يستدعي المراقبة، وقراءة واحدة للضغط الانقباضي تساوي 90 لا تثبت وجود صدمة مستمرة. يُرجَّح هنا إعطاء مضاد للتخثر مع مراقبة لصيقة. يصبح إذابة الخثرة جهازيًا خيارًا عند ثبوت عدم الاستقرار، مثل استمرار هبوط الضغط أو التدهور، إذا كان خطر النزف يسمح بذلك."

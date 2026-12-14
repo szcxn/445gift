@@ -1257,6 +1257,7 @@
   <script src="batch-source-repairs.js?v=20261020-batch-audit-1"></script>
   <script src="original-batches.js?v=20261020-complete-batches-1"></script>
   <script src="midterm-444.js?v=medicine-evidence"></script>
+  <script src="medicine-444-practice.js?v=1"></script>
   <script src="medicine-midterm-resit-444.js?v=1"></script>
   <script src="medicine-native-repairs.js?v=1"></script>
   <script src="mid-slide-evidence.js?v=20261104-mid-sources-1"></script>
@@ -1321,6 +1322,7 @@
       ...(window.GIFT445_RESEARCH_QUESTIONS || []),
       ...(window.GIFT445_RADIOLOGY_QUESTIONS || []),
       ...(window.GIFT445_MIDTERM_444_QUESTIONS || []),
+      ...(window.GIFT445_MEDICINE_444_PRACTICE || []),
       ...(window.GIFT445_MEDICINE_RESIT_444_QUESTIONS || [])
     ].filter(question => !question.excluded)))))))));
 
@@ -2040,6 +2042,9 @@
     function batchCountLabel(subjectId, assessment, batch) {
       const questions = questionsForBatch(subjectId, assessment, batch);
       const originalCount = window.GIFT445_BATCH_SOURCE_COUNTS?.[subjectId]?.find(source => source.assessment === assessment && String(source.batch) === String(batch))?.count;
+      if (subjectId === "medicine" && assessment === "Midterm" && batch === "444" && questions.length > originalCount) {
+        return `${questionCountLabel(questions.length)} · ${originalCount} Gift + ${questions.length - originalCount} practice`;
+      }
       if (Number.isFinite(originalCount)) return questions.length === originalCount ? `${questionCountLabel(questions.length)} · Original batch` : `${questions.length} of ${originalCount} source questions${questions.length ? "" : " · None in current scope"}`;
       if (subjectId === "surgery") return questionCountLabel(questions.length);
       const sourceEntries = questions.reduce((total, question) => total + (question.sourceLocations || [])
@@ -2226,7 +2231,8 @@
         <article class="question-card" data-question-card="${question.id}">
           <div class="question-meta"><span>${giftLocation && appState.navigation.mode === "batch" ? `Entry ${index + 1} of ${total}` : `Question ${index + 1} of ${total}`}</span><span>${escapeHtml(questionMeta)}</span></div>
           ${giftLocation ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>${giftLocation.url ? `<a href="${escapeHtml(giftLocation.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(giftLocation.title)} ↗</a>` : escapeHtml(giftLocation.title)} · ${escapeHtml(giftLocation.number)}${giftLocation.paragraph ? ` · ${escapeHtml(giftLocation.paragraph)}` : ""}${giftLocation.repeated ? " · Also appears elsewhere in Gift" : ""}</p>` : ""}
-          ${question.giftPdf ? `<p class="source-note" lang="en" dir="ltr" data-reference-content><a href="${escapeHtml(question.giftPdf.url)}" target="_blank" rel="noopener noreferrer">Source PDF ↗</a> · Q${sourceLocations[0].questionNumber} · p. ${question.giftPdf.page}${question.giftPdf.endPage > question.giftPdf.page ? `–${question.giftPdf.endPage}` : ""}</p>` : ""}
+          ${question.sourceLabel === "444IM practice" ? '<p class="source-note" data-reference-content><span class="en">444IM · Reconstructed practice question</span><span class="ar" lang="ar" dir="rtl">سؤال تدريبي مُعاد الصياغة من ملف <bdi>444IM</bdi></span></p>' : ""}
+          ${question.giftPdf ? `<p class="source-note" lang="en" dir="ltr" data-reference-content><a href="${escapeHtml(question.giftPdf.url)}" target="_blank" rel="noopener noreferrer">Source PDF ↗</a> · Q${sourceLocations[0].sourceNumber ?? sourceLocations[0].questionNumber} · p. ${question.giftPdf.page}${question.giftPdf.endPage > question.giftPdf.page ? `–${question.giftPdf.endPage}` : ""}</p>` : ""}
           <p class="question-stem${question.giftPdf ? " has-source-lines" : ""}" lang="en" dir="ltr">${escapeHtml(question.stem)}</p>
           ${renderSourceTables(question)}
           ${question.sourceTablePrompt ? `<p class="question-stem" lang="en" dir="ltr">${escapeHtml(question.sourceTablePrompt)}</p>` : ""}
@@ -2234,6 +2240,7 @@
           ${question.medicineNativeSourceNote ? `<p class="question-table-note">${escapeHtml(question.medicineNativeSourceNote)}</p>` : ""}
           ${repeatText ? `<p class="repeat-note">${escapeHtml(repeatText)}</p>` : ""}
           ${(question.images || []).length ? `<div class="question-images">${question.images.map((image, imageIndex) => richMedia ? `<a class="question-image-link" href="${escapeHtml(image)}" target="_blank" rel="noopener noreferrer" aria-label="Open question image ${imageIndex + 1} at full size"><img src="${escapeHtml(image)}" alt="Question image ${imageIndex + 1}" loading="lazy"><span>Open full-size image ↗</span></a>` : `<img src="${escapeHtml(image)}" alt="Question image ${imageIndex + 1}" loading="lazy">`).join("")}</div>` : ""}
+          ${question.id === "medicine-midterm-444-practice-q03" ? `<p class="source-note" lang="en" dir="ltr" data-reference-content><span class="en">Teaching ECG substituted for the missing tracing. Assume timely PCI is available.</span><span class="ar" lang="ar" dir="rtl">تخطيط تعليمي بديل للتخطيط المفقود. افترض توفر القسطرة في الوقت المناسب.</span> <a href="https://commons.wikimedia.org/wiki/File:ECG_001.jpg" target="_blank" rel="noopener noreferrer">ECG 001 · Glenlarson</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · unchanged</p>` : ""}
           <div class="options" lang="en" dir="ltr">
             ${displayOptions.map(option => {
               const selectedClass = selected === option.id ? " selected" : "";
@@ -2281,11 +2288,19 @@
         for (const quote of passage.quoteParts || [passage.quote]) if (quote && !group.excerpts.includes(quote)) group.excerpts.push(quote);
       }
       return `<div class="medicine-feedback" lang="en" dir="ltr">
-        <p class="answer-summary">Gift answer: ${key.length ? answerText(key) : "Not provided"}</p>
+        <p class="answer-summary">${question.sourceLabel === "444IM practice" ? "Q Bank answer" : "Gift answer"}: ${key.length ? answerText(key) : "Not provided"}</p>
         ${bankNote ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>Original bank note: ${escapeHtml(bankNote)}</p>` : ""}
         ${!canScore ? `<p class="source-note">Not scored: ${escapeHtml(question.giftReview?.ungradedReason || "The original question is incomplete.")}</p>` : ""}
         ${different || review.objection ? `<div class="medicine-objection">${different ? `<strong>${review.confidence === "supported" ? "Reviewed answer" : "Suggested answer"}: ${answerText(review.answers)}</strong>` : ""}${review.objection ? `<p data-medical-explanation="objection" lang="en" dir="ltr">${escapeHtml(review.objection)}</p>` : ""}</div>` : ""}
         <p class="medicine-explanation" data-medical-explanation lang="en" dir="ltr"><strong>Explanation</strong>${escapeHtml(review.explanation)}</p>
+        ${question.id === "medicine-midterm-444-gift-q26" ? `<details class="medicine-slide" lang="en" dir="ltr" data-reference-content>
+          <summary><span class="en">Alternative wording · Batch 444</span><span class="ar" lang="ar" dir="rtl">صياغة أخرى للسؤال من دفعة ٤٤٤</span></summary>
+          <p>A middle-aged man from a rural village comes to the clinic with burning epigastric pain that has been going on for some time. The pain usually comes after he eats, and sometimes he feels nauseated and bloated. He says he takes paracetamol almost every day for his back pain, and he sometimes drinks well water at home. He doesn't smoke or drink alcohol. On examination, he has mild epigastric tenderness, and his stool is negative for blood.</p>
+          <p>Which of the following best explains his condition?</p>
+          <ol type="A"><li>Medication-induced gastric ulcer</li><li>H. pylori infection</li><li>Duodenal ulcer</li><li>Zollinger–Ellison syndrome</li></ol>
+          <p class="ar" lang="ar" dir="rtl">الإجابة الأرجح هي <bdi>B. H. pylori infection</bdi>. الباراسيتامول لا يحمل الخطر المعتاد للقرحة المرتبط بمضادات الالتهاب غير الستيرويدية. توقيت الألم وحده لا يحدد مكان القرحة، وشرب ماء البئر لا يثبت العدوى. يمكن التحقق منها باختبار التنفس أو فحص مستضد الجرثومة في البراز.</p>
+          <p class="en"><strong>B. H. pylori infection</strong> is the best fit among these choices. Paracetamol lacks the typical ulcer risk of NSAIDs. Meal timing alone cannot locate an ulcer, and well water does not prove infection. A breath or stool antigen test can check for active infection.</p>
+        </details>` : ""}
         ${review.basisNote ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>${escapeHtml(review.basisNote)}</p>` : ""}
         ${question.informaticsFinalLectureUnverified ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>No matching course passage has been verified for lecture placement. This question remains in its original Gift bank.</p>` : ""}
         ${preferredSource && !review.evidence.includes(preferredSource) ? renderMedicine445Source(question, preferredSource) : `<div class="medicine-source" lang="en" dir="ltr" data-reference-content>${passages.length ? passages.map(passage => {
@@ -2911,8 +2926,8 @@
   </script>
   <script src="site-language-ar.js?v=20261208"></script>
   <script src="site-explanations-ar.js?v=20261208"></script>
-  <script src="medicine-explanations-ar.js?v=20261208"></script>
-  <script src="site-language.js?v=20261208"></script>
+  <script src="medicine-explanations-ar.js?v=20261214"></script>
+  <script src="site-language.js?v=20261215"></script>
   <script src="site-interface.js?v=20261214"></script>
 </body>
 </html>

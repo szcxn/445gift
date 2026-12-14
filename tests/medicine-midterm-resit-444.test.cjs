@@ -29,7 +29,7 @@ const resit = context.questionsForBatch('medicine', 'Midterm', '444-resit');
 test('Medicine exposes the complete resit paper as its own ordered batch', () => {
   assert.equal(context.batchDisplayName('medicine', '444-resit', 'Midterm'), 'Batch 444 Midterm Resit');
   assert.equal(context.batchCountLabel('medicine', 'Midterm', '444-resit'), '60 questions · Original batch');
-  assert.equal(context.questionsForBatch('medicine', 'Midterm', '444').length, 33);
+  assert.equal(context.questionsForBatch('medicine', 'Midterm', '444').length, 51);
   assert.equal(context.questionsForBatch('medicine', 'Final', '444-resit').length, 0);
   assert.deepEqual(Array.from(context.questionsFor('medicine').filter(q => q.id.startsWith('medicine-midterm-resit-444-')), q => q.id), Array.from(resit, q => q.id));
   assert.ok(resit.every(q => q.medicineLectureEligible && q.medicineLectureTerm === 'Midterm'));
