@@ -243,18 +243,8 @@
     .site-updates time { color: var(--muted); font-size: .82rem; }
     .site-updates p { margin: 6px 0 0; font-size: .95rem; }
 
-    .refresh-notice {
-      margin: 10px 0 0;
-      padding: 12px 18px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--panel);
-      color: var(--text);
-      font-size: 1rem;
-      text-align: center;
-    }
-
-    .refresh-notice strong { color: var(--accent); }
+    .refresh-notice { margin: 0; }
+    .refresh-notice strong { position: absolute; clip-path: inset(50%); }
 
     .hero {
       position: relative;
@@ -1131,16 +1121,15 @@
       *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
     }
   </style>
+  <link rel="stylesheet" href="site-interface.css?v=20261214">
 </head>
 <body>
   <main class="page">
     <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true"><img src="445-logo.png" alt=""></span>
-        <span class="brand-copy"><span>Medical Question Bank</span><small>Gift 445</small></span>
-      </div>
+      <button class="home" aria-label="Gift 445" dir="ltr"><img src="445-logo.png" alt=""><b>Gift <i>445</i></b></button>
       <div class="topbar-actions">
         <span class="status" id="save-status">Local saving ready</span>
+        <button class="news" aria-expanded="false" aria-controls="updates"><svg viewBox="0 0 24 24"><path d="M5.5 9a6.5 6.5 0 0 1 13 0c0 6 2.5 6 2.5 8H3c0-2 2.5-2 2.5-8M10 20q2 2.7 4 0"/></svg><span class="ar">التحديثات</span><span class="en">Updates</span></button>
         <div class="language-switch" id="site-language" role="group" aria-label="Site language" dir="ltr" hidden>
           <button type="button" data-language="en" lang="en" aria-pressed="true">English</button>
           <button type="button" data-language="ar" lang="ar" dir="rtl" aria-pressed="false">العربية</button>
@@ -1156,40 +1145,58 @@
       </div>
     </header>
 
-    <aside class="site-updates" lang="ar" dir="rtl" aria-labelledby="site-updates-title">
+    <aside class="site-updates" lang="ar" dir="rtl" id="updates" hidden aria-labelledby="site-updates-title">
       <div class="site-updates-head">
         <span class="site-updates-label" id="site-updates-title">آخر التحديثات</span>
-        <time datetime="2026-12-04">٤ ديسمبر ٢٠٢٦</time>
+        <time datetime="2026-12-14">١٤ ديسمبر ٢٠٢٦</time>
       </div>
-      <p><strong>أحدث تحديث:</strong> تعديل وترتيب قيفت السيرجري.</p>
+      <p><strong>أحدث تحديث:</strong> تطوير الواجهة.</p>
+      <p><strong>تحديث سابق:</strong> تعديل وترتيب قيفت السيرجري.</p>
       <p><strong>تحديث سابق:</strong> إضافة خيار اللغة العربية لواجهة الموقع وشروح الإجابات.</p>
       <p><strong>تحديث سابق:</strong> إضافة أسئلة اختبار إعادة الميد لمادة الباطنة لدفعة ٤٤٤.</p>
       <p><strong>تحديث سابق:</strong> إضافة دفعة ٤٤٤ لجميع المواد.</p>
     </aside>
 
-    <p class="refresh-notice" lang="ar" dir="rtl"><strong>تنبيه:</strong> حدثوا الصفحة بشكل دوري عشان توصلكم التحديثات.</p>
-
-    <section class="hero" aria-labelledby="page-title">
-      <div class="hero-copy">
-        <h1 id="page-title">A Structured Medical Question Bank.</h1>
-        <p class="intro">A structured question bank for Medicine, Surgery, Community Medicine, Informatics, Research, and Radiology—organized for focused, continuous review.</p>
-        <div class="hero-points" aria-label="Study features">
-          <span class="hero-point">Subject based</span>
-          <span class="hero-point">Batch review</span>
-          <span class="hero-point">Lecture focus</span>
-        </div>
+    <section class="welcome" aria-labelledby="page-title">
+      <div class="imprint" aria-hidden="true">
+        <svg class="imprint-shield" viewBox="0 0 190 255" focusable="false">
+          <path d="M95 7Q54 29 10 35v126a85 85 0 0 0 170 0V35Q136 29 95 7Z"/>
+          <path class="inlay" d="M95 15Q57 34 17 41v120a78 78 0 0 0 156 0V41q-40-7-78-26Z"/>
+          <g transform="translate(8 13) scale(.91)" stroke-width="2.4">
+            <path d="M83 109C60 97 32 112 31 144c-2 25 20 53 55 67 16 7 30 8 45 14 17 7 32-20 32-51 0-35-19-48-39-50-19-1-25-5-41-15Z"/>
+            <path d="M46 110c5-9 4-19 2-40-1-8 18-9 19-3l1 15m1 23c-6-21 1-37 18-43 15-6 29 1 35 14M81 107l7-11q3-16 15-14m6 38c-3-17 6-32 30-32 5 0 5-12 0-12-15-1-39 2-43 15M116 98c14 1 26 11 27 31"/>
+            <path d="M83 63l-2-9q-1-7 8-6l3 10m3 1 4-12q7-4 8 2l-1 12m1-8q11-6 8 4l-2 8M49 79l-12 6q-7 10 1 11l12-6m-6 25-17-5q-7 4-1 10l10 3-14 8q-1 10 10 7m20 47-2 18q5 9 21 4l1-3"/>
+            <path d="M85 111c-2 27-34 23-46 55m27-26c-6 21 16 24 12 45m-9-24c9 5 18 15 21 26m28-63c13 26-8 47 1 82m4-74c-2 15-17 18-16 30m16-2c9 6 4 17 17 24" stroke-width="1.8"/>
+          </g>
+        </svg>
+        <svg class="imprint-scope" viewBox="0 0 220 230" focusable="false">
+          <g transform="rotate(-25 110 115)">
+            <path d="M48 20H35Q17 20 19 44l6 43c6 38 64 38 69 0l6-43q3-24-15-24H75"/>
+            <path d="M25 81q5 36 35 36t35-36" stroke-width="6"/>
+            <rect x="45" y="15" width="13" height="10" rx="5"/><rect x="68" y="15" width="13" height="10" rx="5"/>
+            <path d="M60 117v42c0 64 86 65 86 5v-46q0-28 26-28t26 28v12" stroke-width="5"/>
+            <path class="inlay" d="M60 117v42c0 64 86 65 86 5v-46q0-28 26-28t26 28v12"/>
+            <circle cx="198" cy="151" r="21"/><circle cx="198" cy="151" r="15"/><circle cx="198" cy="151" r="5"/>
+          </g>
+        </svg>
       </div>
-      <div class="hero-identity">
-        <div class="hero-logo-frame">
-          <img class="hero-logo" src="445-logo.png" alt="Gift 445 batch logo">
+      <div class="welcome-inner">
+        <h1 id="page-title"><span class="ar">بنك الأسئلة <strong>الطبية</strong></span><span class="en">Medical <strong>Question Bank</strong></span></h1>
+        <div class="find-area">
+          <label class="finder">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+            <input type="search" id="lookup" autocomplete="off" autocorrect="off" spellcheck="false" dir="auto" role="combobox" aria-haspopup="listbox" aria-autocomplete="list" aria-controls="matches" aria-expanded="false" enterkeyhint="search">
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+          <div id="matches" role="listbox" hidden></div>
+          <span id="hit-count" class="sr" role="status"></span>
         </div>
       </div>
     </section>
-
     <section aria-labelledby="subjects-title">
-      <div class="section-heading">
-        <h2 id="subjects-title">Choose a subject</h2>
-        <p>Select a subject to begin a clear, structured review.</p>
+      <div class="heading">
+        <h2 id="subjects-title"><span class="ar">المواد الدراسية</span><span class="en">Subjects</span></h2>
+        <button class="miss" type="button"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.4 10A9 9 0 1 1 4 16M12 7v5l3 2"/></svg><span class="ar"><span class="long">مراجعة الأخطاء</span><span class="short">أخطائي</span></span><span class="en"><span class="long">Review mistakes</span><span class="short">Mistakes</span></span><b hidden></b></button>
       </div>
       <aside class="resume-panel" id="resume-panel" aria-live="polite"></aside>
       <aside class="mistakes-panel" id="mistakes-panel" aria-label="Mistake review"></aside>
@@ -1197,6 +1204,9 @@
       <section class="workspace" id="workspace" aria-live="polite"></section>
     </section>
 
+    <div class="noteline" dir="rtl" lang="ar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M21 20v-6h-6M3.6 10a8.6 8.6 0 0 1 16-2M20.4 14a8.6 8.6 0 0 1-16 2"/></svg>
+      <p class="refresh-notice" lang="ar" dir="rtl"><strong>تنبيه:</strong> حدثوا الصفحة بشكل دوري عشان توصلكم التحديثات.</p>
+    </div>
     <section class="donation-section" aria-label="Ehsan donation campaign">
       <div class="donation-wrap">
         <a class="donation-note" href="https://ehsan.sa/donationcampaign/details/1266759" target="_blank" rel="noopener noreferrer" lang="ar" dir="rtl" aria-label="تبرع عبر إحسان">دقيقة من وقتك تبارك لك في مالك وفي عملك</a>
@@ -1589,6 +1599,10 @@
     }
 
     function resetSavedProgress() {
+      const message = document.documentElement.lang === "ar"
+        ? "هل تريد تصفير تقدّم الحل في جميع المواد؟ ستبقى قائمة الأخطاء محفوظة."
+        : "Reset quiz progress across all subjects? Saved mistakes will remain.";
+      if (!window.confirm(message)) return;
       captureAnalytics("progress_reset", {
         subject: appState.navigation.subjectId || null,
         quiz_mode: appState.navigation.mode || null,
@@ -1653,7 +1667,7 @@
       });
 
       workspaceElement.innerHTML = (questions.length || catalogLectures.length) ? `
-        ${workspaceHeader(subject.name, "Selected subject")}
+        ${workspaceHeader(subject.name, "Selected subject", "course", subjectId)}
         ${informaticsBank ? `<p class="source-note">Each lecture includes relevant questions from both Gift banks and starts with the newest batch. The complete original papers remain under By Batch.</p>` : subjectId === "informatics" ? `<p class="source-note">${window.GIFT445_INFORMATICS_FINAL_COMPLETE ? "Lecture practice follows the nine supplied course lectures. By Batch contains every original Gift question, including older topics outside these lectures. Each question keeps its original exam, batch and key." : "Midterm practice: 376 Midterm questions + 240 Final-bank questions on Midterm topics, with slide-based explanations. Final-only questions are organized for later explanation. Each question keeps its original batch and exam label."}</p>` : ""}
         ${subjectId === "research" ? `<p class="source-note">Midterm lecture practice includes linked questions from both Gift banks, with explanations and checked lecture references. By Batch contains the complete original papers. Final lecture practice is a list of lecture names for later.</p>` : ""}
         ${subjectId === "radiology" ? `<p class="source-note">Midterm lecture practice follows the verified lecture list, with explanations and checked lecture references. By Batch contains the complete original papers. Final lecture practice is a list of lecture names for later.</p>` : ""}
@@ -1747,7 +1761,7 @@
               }).join("")}
             </div>
           </section>` : ""}` : `
-        ${workspaceHeader(subject.name, "Selected subject")}
+        ${workspaceHeader(subject.name, "Selected subject", "course", subjectId)}
         <div class="empty-state"><div><strong>Content coming next</strong><p>This subject is ready for reviewed questions to be added by batch, cycle, or lecture.</p></div></div>`;
       workspaceElement.classList.add("visible");
       bindWorkspaceClose();
@@ -1793,10 +1807,7 @@
       workspaceElement.querySelectorAll(".direct-lecture-card").forEach(card => {
         card.addEventListener("click", () => openLecture(subjectId, card.dataset.cycle || null, card.dataset.lecture, false, card.dataset.assessment));
       });
-      appState.navigation = { subjectId, cycle: null, lecture: null, mode: null, assessment: null, batch: null, title: null };
-      persistState();
       renderResumePanel();
-      workspaceElement.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function openCycle(subjectId, cycle) {
@@ -1821,7 +1832,7 @@
       });
 
       workspaceElement.innerHTML = `
-        ${workspaceHeader(cycle, "Selected cycle")}
+        ${workspaceHeader(cycle, "Selected cycle", "cycle", subjectId)}
         <nav class="workspace-path" aria-label="Breadcrumb">
           <button class="crumb-button" type="button" data-action="subject">${escapeHtml(subject.name)}</button><span>›</span><span>${escapeHtml(cycle)}</span>
         </nav>
@@ -1852,8 +1863,6 @@
       workspaceElement.querySelectorAll(".lecture-card").forEach(card => {
         card.addEventListener("click", () => openLecture(subjectId, cycle, card.dataset.lecture));
       });
-      appState.navigation = { subjectId, cycle, lecture: null, mode: null, assessment: null, batch: null, title: cycle };
-      persistState();
       renderResumePanel();
     }
 
@@ -1895,7 +1904,7 @@
       });
 
       workspaceElement.innerHTML = `
-        ${workspaceHeader(cycleFilter ? `${cycleFilter} Lecture Mix` : "Mixed Lecture Quiz", "By lecture")}
+        ${workspaceHeader(cycleFilter ? `${cycleFilter} Lecture Mix` : "Mixed Lecture Quiz", "By lecture", "mixer", subjectId)}
         <nav class="workspace-path" aria-label="Breadcrumb">
           <button class="crumb-button" type="button" data-action="subject">${escapeHtml(subject.name)}</button><span>›</span>${cycleFilter ? `<button class="crumb-button" type="button" data-action="cycle">${escapeHtml(cycleFilter)}</button><span>›</span>` : ""}<span>Choose lectures</span>
         </nav>
@@ -1969,10 +1978,7 @@
         });
       });
 
-      appState.navigation = { subjectId, cycle: null, lecture: null, mode: "lecture-picker", assessment: null, batch: null, title: "Choose lectures" };
-      persistState();
       renderResumePanel();
-      workspaceElement.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function shuffleQuestions(questions) {
@@ -2117,12 +2123,13 @@
           <button class="crumb-button" type="button" data-action="subject">${escapeHtml(subject.name)}</button><span>›</span><span>${escapeHtml(title)}</span>
         </nav>
         <div class="quiz-toolbar">
-          <span class="quiz-progress"><strong>${index + 1} of ${questions.length}</strong> · ${answered} answered</span>
+          <span class="quiz-progress"><strong>${index + 1} of ${questions.length}</strong> ${answered} answered</span>
           <div class="quiz-actions">
             <button class="text-button" type="button" data-action="previous" ${index === 0 ? "disabled" : ""}>Previous</button>
             <button class="primary-button" type="button" data-action="next" ${index === questions.length - 1 ? "disabled" : ""}>Next</button>
           </div>
         </div>
+        <progress class="meter" aria-label="Quiz progress" value="${answered}" max="${questions.length}"></progress>
         <div class="quiz-result-slot" aria-live="polite"></div>
         <div class="question-list">${renderQuestion(question, index, questions.length)}</div>`;
       workspaceElement.classList.add("visible");
@@ -2137,7 +2144,6 @@
         button.addEventListener("click", () => recordQuizAnswer(question, "__reviewed__", questions));
       });
       renderQuizResult(questions, appState.quiz.firstAnswers);
-      workspaceElement.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function moveQuestion(delta) {
@@ -2148,8 +2154,9 @@
       renderQuestionSetView();
     }
 
-    function workspaceHeader(title, label) {
-      return `<div class="workspace-head"><div><p class="workspace-label">${label}</p><h2>${escapeHtml(title)}</h2></div><button class="close-button" type="button" aria-label="Close">×</button></div>`;
+    function workspaceHeader(title, label, view = null, subjectId = null) {
+      const section = view ? ` data-${view}="${escapeHtml(subjectId)}"` : "";
+      return `<div class="workspace-head"${section}><div><p class="workspace-label">${label}</p><h2>${escapeHtml(title)}</h2></div><button class="close-button" type="button" aria-label="Close">×</button></div>`;
     }
 
     function bindWorkspaceClose() {
@@ -2465,8 +2472,10 @@
       }
       const progress = workspaceElement.querySelector(".quiz-progress");
       const answered = appState.quiz.questionIds.filter(id => appState.quiz.answers[id]).length;
+      const meter = workspaceElement.querySelector(".meter");
+      if (meter) meter.value = answered;
       if (progress) {
-        progress.innerHTML = `<strong>${appState.quiz.currentIndex + 1} of ${appState.quiz.questionIds.length}</strong> · ${answered} answered`;
+        progress.innerHTML = `<strong>${appState.quiz.currentIndex + 1} of ${appState.quiz.questionIds.length}</strong> ${answered} answered`;
       }
       if (!wasAlreadyAnswered) {
         captureAnalytics("question_answered", {
@@ -2715,7 +2724,6 @@
       workspaceElement.querySelector('[data-action="clear-mistakes"]')?.addEventListener("click", clearAllMistakes);
       workspaceElement.querySelector('[data-action="start-retry"]')?.addEventListener("click", () => startMistakeReview(filtered.map(row => row.question.id)));
       if (focusFilter) workspaceElement.querySelector(`[data-filter="${focusFilter}"]`)?.focus();
-      if (scroll) workspaceElement.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function startMistakeReview(ids) {
@@ -2761,13 +2769,14 @@
         ${workspaceHeader("Retry missed questions", "My mistakes")}
         <nav class="workspace-path" aria-label="Breadcrumb"><button type="button" class="crumb-button" data-action="back-mistakes">My mistakes</button><span>›</span><span>${escapeHtml(subject?.name || "Review")}</span></nav>
         <div class="quiz-toolbar">
-          <span class="quiz-progress"><strong>${index + 1} of ${questions.length}</strong> · ${answered} answered</span>
+          <span class="quiz-progress"><strong>${index + 1} of ${questions.length}</strong> ${answered} answered</span>
           <div class="quiz-actions">
             <button class="text-button" type="button" data-action="previous" ${index === 0 ? "disabled" : ""}>Previous</button>
             <button class="primary-button" type="button" data-action="next" ${index === questions.length - 1 ? "disabled" : ""}>Next</button>
           </div>
         </div>
         <button class="text-button" type="button" data-action="clear-mistakes">Clear all mistakes</button>
+        <progress class="meter" aria-label="Quiz progress" value="${answered}" max="${questions.length}"></progress>
         <div class="quiz-result-slot" aria-live="polite"></div>
         <div class="question-list mistake-practice">${renderQuestion(question, index, questions.length, selected)}</div>
         ${selected ? `<p class="mistake-practice-feedback" role="status" tabindex="-1">${correct ? "Correct on retry. Marked mastered." : "Still to practice. This question stays in your review list."}</p>` : ""}
@@ -2787,7 +2796,6 @@
       });
       renderQuizResult(questions, mistakeReview.answers, { retry: true, scrollOnCompletion: revealResult });
       if (revealResult) workspaceElement.querySelector(".mistake-practice-feedback")?.focus({ preventScroll: true });
-      if (scroll) workspaceElement.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function sourceAnswers(question) {
@@ -2905,5 +2913,6 @@
   <script src="site-explanations-ar.js?v=20261208"></script>
   <script src="medicine-explanations-ar.js?v=20261208"></script>
   <script src="site-language.js?v=20261208"></script>
+  <script src="site-interface.js?v=20261214"></script>
 </body>
 </html>

@@ -80,7 +80,13 @@ assert.ok(refreshNotice.includes('lang="ar" dir="rtl"') && refreshNotice.include
 const languagePicker = html.match(/<div class="language-switch"[\s\S]*?<\/div>/)[0];
 assert.match(languagePicker, /data-language="en" lang="en" aria-pressed="true"/);
 assert.match(languagePicker, /data-language="ar" lang="ar" dir="rtl"/);
-assert.ok(!/\p{Script=Arabic}/u.test(html.replace(donationSection, "").replace(refreshNotice, "").replace(siteUpdates, "").replace(languagePicker, "")), "The study interface starts in English");
+const interfaceCss = fs.readFileSync(path.join(root, "site-interface.css"), "utf8");
+assert.match(html, /<html lang="en" dir="ltr">/);
+assert.match(interfaceCss, /html\[lang=en\] \.ar[^{]*\{display:none!important/);
+const initialInterface = html.split("<body>")[1].split("</main>")[0]
+  .replace(donationSection, "").replace(refreshNotice, "").replace(siteUpdates, "").replace(languagePicker, "")
+  .replace(/<span class="ar">[\s\S]*?<\/span>(?=<span class="en">)/g, "");
+assert.doesNotMatch(initialInterface, /\p{Script=Arabic}/u, "The study interface starts in English");
 const medicalReviewStyle = html.match(/\.lecture-evidence, \.review-opinion\s*\{([^}]+)\}/)[1];
 assert.ok(/direction:\s*ltr/.test(medicalReviewStyle), "English medical reviews must retain LTR styles");
 for (const q of after.filter(q => q.lectureEvidence)) {

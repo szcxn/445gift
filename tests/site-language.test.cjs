@@ -75,14 +75,17 @@ test('Arabic navigation preserves lecture titles and still translates the surrou
   assert.equal(text('By Lecture'), 'حسب المحاضرة');
 });
 
-test('The latest updates announce the Surgery revision and keep the three most recent prior entries', () => {
+test('The updates menu announces the interface refresh and retains the four previous entries', () => {
   const updates = html.match(/<aside class="site-updates"[\s\S]*?<\/aside>/)[0];
   const entries = [...updates.matchAll(/<p><strong>([^<]+)<\/strong> ([^<]+)<\/p>/g)];
-  assert.deepEqual(entries.map(([, label]) => label), ['أحدث تحديث:', 'تحديث سابق:', 'تحديث سابق:', 'تحديث سابق:']);
-  assert.equal(entries[0][2], 'تعديل وترتيب قيفت السيرجري.');
-  assert.match(entries[1][2], /إضافة خيار اللغة العربية/);
-  assert.match(entries[2][2], /إضافة أسئلة اختبار إعادة الميد/);
-  assert.match(entries[3][2], /إضافة دفعة ٤٤٤/);
+  assert.deepEqual(entries.map(([, label]) => label), ['أحدث تحديث:', 'تحديث سابق:', 'تحديث سابق:', 'تحديث سابق:', 'تحديث سابق:']);
+  assert.match(updates, /id="updates" hidden/);
+  assert.match(html, /aria-controls="updates"/);
+  assert.equal(entries[0][2], 'تطوير الواجهة.');
+  assert.equal(entries[1][2], 'تعديل وترتيب قيفت السيرجري.');
+  assert.match(entries[2][2], /إضافة خيار اللغة العربية/);
+  assert.match(entries[3][2], /إضافة أسئلة اختبار إعادة الميد/);
+  assert.match(entries[4][2], /إضافة دفعة ٤٤٤/);
 });
 
 test('Arabic reviews match the displayed explanations across both Medicine and Radiology exams and the translated sets', () => {
