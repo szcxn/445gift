@@ -1670,11 +1670,11 @@
 
       workspaceElement.innerHTML = (questions.length || catalogLectures.length) ? `
         ${workspaceHeader(subject.name, "Selected subject", "course", subjectId)}
-        ${informaticsBank ? `<p class="source-note">Each lecture includes relevant questions from both Gift banks and starts with the newest batch. The complete original papers remain under By Batch.</p>` : subjectId === "informatics" ? `<p class="source-note">${window.GIFT445_INFORMATICS_FINAL_COMPLETE ? "Lecture practice follows the nine supplied course lectures. By Batch contains every original Gift question, including older topics outside these lectures. Each question keeps its original exam, batch and key." : "Midterm practice: 376 Midterm questions + 240 Final-bank questions on Midterm topics, with slide-based explanations. Final-only questions are organized for later explanation. Each question keeps its original batch and exam label."}</p>` : ""}
-        ${subjectId === "research" ? `<p class="source-note">Midterm lecture practice includes linked questions from both Gift banks, with explanations and checked lecture references. By Batch contains the complete original papers. Final lecture practice is a list of lecture names for later.</p>` : ""}
-        ${subjectId === "radiology" ? `<p class="source-note">Midterm lecture practice follows the verified lecture list, with explanations and checked lecture references. By Batch contains the complete original papers. Final lecture practice is a list of lecture names for later.</p>` : ""}
-        ${subjectId === "community" ? `<p class="source-note">Midterm lecture practice includes linked questions from both Gift banks, with explanations and checked lecture references. By Batch contains the complete original papers. Final lecture practice is a list of lecture names for later.</p>` : ""}
-        ${subjectId === "surgery" ? `<p class="source-note">Midterm follows the 445 schedule. Original Gift papers are under By Batch.</p>` : ""}
+        ${informaticsBank ? `<p class="source-note">Each lecture includes relevant questions from both Gift banks and starts with the newest batch. Open Batch exams to see each exam in full.</p>` : subjectId === "informatics" ? `<p class="source-note">${window.GIFT445_INFORMATICS_FINAL_COMPLETE ? "Lecture practice follows the nine supplied course lectures. By Batch contains every original Gift question, including older topics outside these lectures. Each question keeps its original exam, batch and key." : "Midterm practice: 376 Midterm questions + 240 Final-bank questions on Midterm topics, with slide-based explanations. Final-only questions are organized for later explanation. Each question keeps its original batch and exam label."}</p>` : ""}
+        ${subjectId === "research" ? `<p class="source-note">Midterm lecture practice includes linked questions from both Gift banks, with explanations and checked lecture references. Open Batch exams to see each exam in full. Final lecture practice is a list of lecture names for later.</p>` : ""}
+        ${subjectId === "radiology" ? `<p class="source-note">Midterm lecture practice follows the verified lecture list, with explanations and checked lecture references. Open Batch exams to see each exam in full. Final lecture practice is a list of lecture names for later.</p>` : ""}
+        ${subjectId === "community" ? `<p class="source-note">Midterm lecture practice includes linked questions from both Gift banks, with explanations and checked lecture references. Open Batch exams to see each exam in full. Final lecture practice is a list of lecture names for later.</p>` : ""}
+        ${subjectId === "surgery" ? `<p class="source-note">Midterm follows the 445 schedule. Open Batch exams to see each exam in full.</p>` : ""}
         ${(questions.length || assessments.length) ? `<section class="route-section">
           <div class="route-section-head"><h3>Quick Review</h3><p>Progress is saved on this device.</p></div>
           <div class="route-grid">
@@ -2923,10 +2923,10 @@
       }
     });
   </script>
-  <script src="site-language-ar.js?v=20261208"></script>
+  <script src="site-language-ar.js?v=20261215"></script>
   <script src="site-explanations-ar.js?v=20261208"></script>
   <script src="medicine-explanations-ar.js?v=20261214"></script>
   <script src="site-language.js?v=20261215"></script>
-  <script src="site-interface.js?v=20261214"></script>
+  <script src="site-interface.js?v=20261215"></script>
 </body>
 </html>
