@@ -19,6 +19,7 @@ const words = {
   radiology: 'اشعة الاشعة راديولوجي الراديولوجي راديو الراديو'
 };
 const aliases = [
+  [/^(Mock|تجريبي) /i,'mock تجريبي'],
   [/^AI in Healthcare|artificial intelligence/i, 'ai ذكاء اصطناعي'],
   [/electronic health records/i,'ehr'], [/clinical decision support/i,'cds'],
   [/^hypertension$/i,'htn الضغط'], [/^acute coronary syndromes/i,'acs'],
@@ -206,6 +207,7 @@ const ws=workspaceElement;
 const duo=(a,b)=>'<span class="ar">'+a+'</span><span class="en">'+b+'</span>';
 const stroke=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 const symbols={
+  pencil:stroke('m15 5 4 4M4 20l4.5-1L21 6.5a1.4 1.4 0 0 0 0-2L19.5 3a1.4 1.4 0 0 0-2 0L5 15.5 4 20ZM13 20h7'),
   book:stroke('M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14'),
   paper:stroke('M5 3h10l4 4v14H5zM14 3v6h5M9 12h6m-6 4h5'),
   groups:stroke('m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5'),
@@ -224,9 +226,10 @@ function decorate(head,id){
  head.prepend(node('div','course-icon',icon(id)));
  if(head.dataset.course){
    const all=Object.values(index[id]).reduce((n,ids)=>n+ids.length,0);
+   const source=id==='surgery' ? duo(' في دفعات القيفت',' in Gift batches') : duo(' في اختبارات الدفعات',' in batch exams');
    const label=head.querySelector('.workspace-label');
    label.remove();
-   head.querySelector('h2').after(node('div','course-info',countLabel(all)+duo(' في اختبارات الدفعات',' in batch exams')));
+   head.querySelector('h2').after(node('div','course-info',countLabel(all)+source));
  }
 }
 function simpleTotal(n){
@@ -253,7 +256,7 @@ function searchWithin(area,items,options={}){
  }
  const empty=node('p','filter-empty',duo('لا توجد نتائج مطابقة.','No matching results.'));
  empty.hidden=true;
- const groupNodes=[...area.querySelectorAll('.lecture-mix-group')];
+ const groupNodes=[...area.querySelectorAll('.lecture-mix-group,.batch-group')];
  const records=items.map(e=>{
    const title=e.dataset.lecture||e.querySelector('input')?.dataset.lecture||e.querySelector('strong')?.textContent||'';
    const alias=aliases.filter(([test])=>test.test(title)).map(([,a])=>a).join(' ');
@@ -267,7 +270,7 @@ function searchWithin(area,items,options={}){
     el.hidden=Boolean(term?.value && term.value!==el.dataset.assessment)||!parts.every(q=>q.length<=2?(options.batch?key.includes(q):key.split(' ').some(x=>x.startsWith(q))):key.includes(q));
     if(!el.hidden)n++;
   }
-  for(const g of groupNodes)g.hidden=!g.querySelector('.direct-lecture-card:not([hidden]),.lecture-mix-option:not([hidden])');
+  for(const g of groupNodes)g.hidden=!g.querySelector(':is(.direct-lecture-card,.lecture-mix-option,.batch-card):not([hidden])');
   empty.hidden=n>0;
  }
  input.oninput=filter;
@@ -299,6 +302,29 @@ function foldContent(id,css,symbol,label,summary,panel,existing){
  const wrapper=node('section','fold '+css);
  wrapper.append(btn,panel);
  return wrapper;
+}
+// Move the existing buttons so opening a mock still follows normal batch navigation.
+function groupSurgeryBatches(panel,items){
+ const mocks=items.filter(card=>card.dataset.batch.startsWith('mock-'));
+ if(!mocks.length)return;
+ const originalGrid=panel.querySelector('.route-grid');
+ const mockGrid=node('div','route-grid');
+ for(const card of mocks){
+   card.insertAdjacentHTML('beforeend',arrow);
+   mockGrid.append(card);
+ }
+ function group(id,icon,title,grid){
+   const section=node('section','batch-group '+id);
+   const heading=node('h3','',icon+title);
+   heading.id=id+'-title';
+   section.setAttribute('aria-labelledby',heading.id);
+   section.append(heading,grid);
+   return section;
+ }
+ panel.append(
+   group('mock-batches',symbols.pencil,duo('نماذج تجريبية','Mock sets'),mockGrid),
+   group('gift-batches',symbols.groups,duo('دفعات القيفت','Gift batches'),originalGrid)
+ );
 }
 function upgradeCourse(head){
  const id=head.dataset.course;
@@ -340,9 +366,14 @@ function upgradeCourse(head){
    const panel=ws.querySelector('#batch-list');
    const items=[...panel.querySelectorAll('.batch-card')];
    const info=panel.querySelector('.source-note');
-   if(info)info.innerHTML=duo('الأسئلة والمفاتيح بترتيبها في القيفت الأصلي.','Questions and keys in the original Gift order.');
+   if(id==='surgery'){
+     info?.remove();
+     groupSurgeryBatches(panel,items);
+   }
+   else if(info)info.innerHTML=duo('الأسئلة والمفاتيح بترتيبها في القيفت الأصلي.','Questions and keys in the original Gift order.');
    searchWithin(panel,items,{batch:true});
-   fragment.append(foldContent('batch-list','by-batch',symbols.paper,duo('اختبارات الدفعات','Batch exams'),simpleTotal(items.length)+duo(' اختبار',' exams'),panel,batch));
+   const unit=id==='surgery' ? duo(' مجموعة',' sets') : duo(' اختبار',' exams');
+   fragment.append(foldContent('batch-list','by-batch',symbols.paper,duo('اختبارات الدفعات','Batch exams'),simpleTotal(items.length)+unit,panel,batch));
  }
  if(cycles){
    const grid=node('div','cycle-options');grid.append(cycles);

@@ -71,24 +71,24 @@
 
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --page: #07131f;
-      --panel: #0e1d2b;
-      --panel-soft: #102537;
-      --text: #edf8fc;
-      --muted: #a7bdc9;
-      --faint: #718a99;
-      --line: #203b4c;
-      --line-strong: #315b70;
-      --accent: #66cbed;
-      --accent-bright: #22b5e6;
-      --accent-soft: #12384c;
-      --button: #1aa6d4;
-      --button-text: #04131d;
-      --shadow: 0 20px 55px rgba(0, 0, 0, .28);
-      --shadow-strong: 0 30px 90px rgba(0, 0, 0, .4);
-      --grid: rgba(115, 207, 238, .035);
-      --hero-start: #0c283b;
-      --hero-end: #0c1c2a;
+      --page: #131d29;
+      --panel: #1c2938;
+      --panel-soft: #243446;
+      --text: #d3deeb;
+      --muted: #a6b9cd;
+      --faint: #92a8bf;
+      --line: #314559;
+      --line-strong: #455f79;
+      --accent: #94c3fc;
+      --accent-bright: #426eaa;
+      --accent-soft: #273f5c;
+      --button: #35669e;
+      --button-text: #f1f6fc;
+      --shadow: 0 3px 12px rgba(0, 0, 0, .12);
+      --shadow-strong: 0 20px 55px rgba(0, 0, 0, .32);
+      --grid: rgba(170, 185, 202, .03);
+      --hero-start: #233c58;
+      --hero-end: #1d2d41;
     }
 
     * { box-sizing: border-box; }
@@ -1121,7 +1121,7 @@
       *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
     }
   </style>
-  <link rel="stylesheet" href="site-interface.css?v=20261214">
+  <link rel="stylesheet" href="site-interface.css?v=20261216-slides">
 </head>
 <body>
   <main class="page">
@@ -1286,6 +1286,8 @@
   <script src="older-radiology-references.js?v=20261208"></script>
   <script src="existing-concept-references.js?v=1"></script>
   <script src="medicine-research-reference-audit.js?v=2"></script>
+  <script src="surgery-mocks/batches.js?v=1"></script>
+  <script src="surgery-mocks/slides.js?v=1"></script>
   <script src="surgery-445-scope.js?v=1"></script>
   <script src="surgery-445-references.js?v=1"></script>
   <script src="site-content-review.js?v=20261208-medicine"></script>
@@ -1376,6 +1378,10 @@
     const saveStatus = document.getElementById("save-status");
     const studyTracking = window.GIFT445_STUDY_TRACKING;
     const questionById = new Map(QUESTION_BANK.map(question => [question.id, question]));
+    // Practice batches share saved progress and retries, but never enter the Gift or lecture catalogs.
+    for (const batch of Object.values(window.GIFT445_SURGERY_MOCKS || {})) {
+      for (const question of batch) questionById.set(question.id, question);
+    }
     const completedQuizKeys = new Set();
     let appState = loadSavedState();
     let mistakeResetId = studyTracking.getResetId();
@@ -1497,7 +1503,7 @@
       try { localStorage.setItem("gift445-theme", theme); } catch (_) {}
       const dark = theme === "dark";
       themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
-      document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#07131f" : "#eef7fb");
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", getComputedStyle(root).getPropertyValue("--page").trim());
     }
 
     themeToggle.addEventListener("click", () => {
@@ -1532,6 +1538,7 @@
     }
 
     function isQuestionAvailableInLecture(question, subjectId) {
+      if (question.mockExamId) return false;
       if (subjectId === "informatics") return window.GIFT445_INFORMATICS_BANK?.isLectureQuestion(question) ?? !question.hideFromLecture;
       if (subjectId === "medicine" && typeof question.medicineLectureEligible === "boolean") return question.medicineLectureEligible;
       if (subjectId === "medicine" && question.assessment === "Final" && ["Cardiology", "Pulmonology", "Nephrology", "Gastroenterology"].includes(question.cycle)) return Boolean(question.medicineMidLecture);
@@ -1591,7 +1598,7 @@
 
     function hasResumableProgress() {
       const resumableModes = new Set(["all", "assessment", "batch", "cycle", "lecture", "lecture-mix"]);
-      const validQuestionIds = appState.quiz.questionIds.filter(id => QUESTION_BANK.some(question => question.id === id));
+      const validQuestionIds = appState.quiz.questionIds.filter(id => questionById.has(id));
       return Boolean(
         appState.savedAt
         && appState.navigation.subjectId
@@ -1652,6 +1659,10 @@
         .map(location => `${location.assessment || "Assessment"}|${location.batchRoute || location.batch}`))]
         .map(value => { const [assessment, batch] = value.split("|"); return { assessment, batch }; })
         .sort((a, b) => parseInt(b.batch, 10) - parseInt(a.batch, 10) || a.assessment.localeCompare(b.assessment) || a.batch.localeCompare(b.batch));
+      if (subjectId === "surgery") {
+        const mocks = Object.keys(window.GIFT445_SURGERY_MOCKS || {});
+        batches.unshift(...mocks.map(batch => ({ assessment: "Midterm", batch })));
+      }
       const directLectures = catalogLectures.length
         ? catalogLectures
         : [...new Set(questions.filter(question => !question.cycle && question.lecture).map(question => question.lecture))].sort((a, b) => a.localeCompare(b));
@@ -2020,6 +2031,10 @@
     }
 
     function questionsForBatch(subjectId, assessment, batch) {
+      if (subjectId === "surgery" && assessment === "Midterm") {
+        const practice = window.GIFT445_SURGERY_MOCKS?.[batch];
+        if (Array.isArray(practice)) return practice;
+      }
       const originalIds = window.GIFT445_ORIGINAL_BATCH_INDEX?.[subjectId]?.[`${assessment}|${batch}`];
       if (originalIds && QUESTION_BANK.some(question => question.batchOnly)) {
         const byId = new Map(QUESTION_BANK.map(question => [question.id, question]));
@@ -2208,7 +2223,8 @@
         ? appState.navigation.batch || question.sourceBatch
         : newestBatch > 0 ? String(newestBatch) : question.sourceBatch;
       const examLabel = question.subjectId === "medicine" || question.surgeryReview ? [...new Set(sourceLocations.map(location => question.surgeryReview ? location.originalAssessment || location.assessment : location.assessment).filter(Boolean))].join(" / ") || question.assessment : question.assessment;
-      const questionMeta = question.subjectId === "medicine" && sourceLocations[0]?.batchRoute === "444-resit"
+      const questionMeta = question.mockExamId ? `Mock ${question.examNumber}`
+        : question.subjectId === "medicine" && sourceLocations[0]?.batchRoute === "444-resit"
         ? [batchDisplayName(question.subjectId, sourceLocations[0].batchRoute), question.cycle].join(" · ")
         : question.midterm444Review
         ? ["Midterm", "Gift 444", question.lecture].filter(Boolean).join(" · ")
@@ -2229,7 +2245,7 @@
       const giftLocation = question.subjectId === "informatics" ? window.GIFT445_INFORMATICS_BANK?.location(question) : null;
       return `
         <article class="question-card" data-question-card="${question.id}">
-          <div class="question-meta"><span>${giftLocation && appState.navigation.mode === "batch" ? `Entry ${index + 1} of ${total}` : `Question ${index + 1} of ${total}`}</span><span>${escapeHtml(questionMeta)}</span></div>
+          <div class="question-meta"><span>${giftLocation && appState.navigation.mode === "batch" ? `Entry ${index + 1} of ${total}` : `Question ${index + 1} of ${total}`}</span><span>${escapeHtml(questionMeta)}</span>${question.mockExamId ? renderMockInfo(question) : ""}</div>
           ${giftLocation ? `<p class="source-note" lang="en" dir="ltr" data-reference-content>${giftLocation.url ? `<a href="${escapeHtml(giftLocation.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(giftLocation.title)} ↗</a>` : escapeHtml(giftLocation.title)} · ${escapeHtml(giftLocation.number)}${giftLocation.paragraph ? ` · ${escapeHtml(giftLocation.paragraph)}` : ""}${giftLocation.repeated ? " · Also appears elsewhere in Gift" : ""}</p>` : ""}
           ${question.giftPdf ? `<p class="source-note" lang="en" dir="ltr" data-reference-content><a href="${escapeHtml(question.giftPdf.url)}" target="_blank" rel="noopener noreferrer">Source PDF ↗</a> · Q${sourceLocations[0].sourceNumber ?? sourceLocations[0].questionNumber} · p. ${question.giftPdf.page}${question.giftPdf.endPage > question.giftPdf.page ? `–${question.giftPdf.endPage}` : ""}</p>` : ""}
           <p class="question-stem${question.giftPdf ? " has-source-lines" : ""}" lang="en" dir="ltr">${escapeHtml(question.stem)}</p>
@@ -2252,7 +2268,7 @@
             }).join("")}
           </div>
           <div class="answer-panel${revealed ? " visible" : ""}${(studyReview ? studyReview.objection || giftReview?.ungradedReason : giftReview ? giftReview.warning || giftReview.ungradedReason : reviewStatuses.includes(question.verification)) ? " review" : ""}">
-            ${giftReviewDetails ? renderInformaticsFinalExplanation(question, question.giftPdf ? "" : sourceRefs, giftReviewDetails) : studyReview ? renderMedicineExplanation(question, sourceRefs, studyReview) + (question.informaticsVerifiedBatchLecture ? renderLectureEvidence(question) : "") : `
+            ${question.mockExamId ? (revealed ? renderMockExplanation(question) : "") : giftReviewDetails ? renderInformaticsFinalExplanation(question, question.giftPdf ? "" : sourceRefs, giftReviewDetails) : studyReview ? renderMedicineExplanation(question, sourceRefs, studyReview) + (question.informaticsVerifiedBatchLecture ? renderLectureEvidence(question) : "") : `
             <p class="answer-summary">${giftReview ? "Gift key" : "Reference answer"}: ${escapeHtml(question.sourceAnswerNote || acceptedAnswers.join(" or ") || "Not provided")}${giftReview ? gradingAnswers.length ? " · used for bank-based practice" : " · not scored" : reviewStatuses.includes(question.verification) ? " · needs review" : question.verification === "source-only" ? " · reference answer only" : ""}</p>
             ${giftReview && (question.subjectId !== "informatics" || giftReview.ungradedReason) ? `<p class="source-note">${escapeHtml(giftReview.ungradedReason || "Answer feedback follows the recorded Gift key. Review notes explain possible interpretations and lecture differences; they do not replace the key.")}${acceptedAnswers.length > 1 ? " Multiple recorded keys are retained." : ""}</p>` : ""}
             ${question.subjectId === "informatics" ? "" : `<p class="ai-note">${escapeHtml(aiText)}</p>`}
@@ -2269,6 +2285,65 @@
             ${(richMedia || studyReview && question.subjectId !== "informatics") && !displayOptions.length ? `<button class="text-button review-question-button" type="button" data-question="${question.id}" ${selected ? "disabled" : ""}>${selected ? "Reviewed" : "Mark reviewed"}</button>` : ""}
           </div>
         </article>`;
+    }
+
+    function mockLabel(ar, en) {
+      return `<span class="ar" lang="ar">${escapeHtml(ar)}</span><span class="en" lang="en">${escapeHtml(en)}</span>`;
+    }
+
+    function renderMockInfo(question) {
+      const difficulty = { Easy: "سهل", Moderate: "متوسط", Hard: "صعب" };
+      const skill = { Recall: "تذكّر", Application: "تطبيق" };
+      return `<bdi dir="ltr">Q${question.questionNumber}</bdi><div class="mock-info">
+        ${mockLabel(skill[question.cognitiveLevel], question.cognitiveLevel)}
+        <strong data-difficulty="${escapeHtml(question.difficulty)}">${mockLabel(difficulty[question.difficulty], question.difficulty)}</strong>
+      </div>`;
+    }
+
+    function renderMockExplanation(question) {
+      const label = mockLabel;
+      const catalog = window.GIFT445_SURGERY_MOCK_SLIDES;
+      const pages = catalog?.questions[question.id] || [];
+      const links = question.references.filter(ref => ref.url).map(ref => {
+        const url = ref.url.replace(/\/d\/([^/]+)\//, (match, id) =>
+          catalog?.correctedIds[id] ? `/d/${catalog.correctedIds[id]}/` : match);
+        if (pages.some(page => url.includes(`/d/${page.source}/`))) return "";
+        return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ref.title)} ↗</a>`;
+      }).filter(Boolean);
+      const slides = pages.map(({ source, page, image, related }) => {
+        const title = escapeHtml(catalog.sources[source]);
+        const caption = related
+          ? label(`صفحة ذات صلة · ص ${page}`, `Related page · p. ${page}`)
+          : label(`صورة المرجع · ص ${page}`, `Reference slide · p. ${page}`);
+        return `<details class="medicine-slide" open data-reference-content>
+          <summary>${caption}</summary>
+          <a dir="ltr" lang="en" href="https://drive.google.com/file/d/${escapeHtml(source)}/view" target="_blank" rel="noopener noreferrer">${title} ↗</a>
+          <a href="${escapeHtml(image)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(image)}" alt="${title} — PDF page ${page}" loading="lazy"></a>
+        </details>`;
+      });
+      const scope = question.references.find(ref => ref.kind === "scope");
+      return `<div class="medicine-feedback mock-feedback">
+        <div class="answer-summary">
+          <div class="mock-answer">
+            <strong>${label("الإجابة الصحيحة", "Correct answer")}</strong>
+            <bdi dir="ltr" lang="en">${escapeHtml(question.correctAnswer)} — ${escapeHtml(question.answerText)}</bdi>
+          </div>
+        </div>
+        <div class="medicine-explanation">
+          <strong>${label("الشرح", "Explanation")}</strong>
+          <p lang="en" dir="ltr" data-reference-content>${escapeHtml(question.explanation)}</p>
+        </div>
+        ${slides.join("")}
+        <dl class="mock-sources">
+          <dt>${label("المحاضرة", "Lecture")}</dt><dd lang="en" dir="ltr">${escapeHtml(question.lecture)}</dd>
+          <dt>${label("الهدف", "Objective")} ${question.objectiveNumber}</dt><dd lang="en" dir="ltr">${escapeHtml(question.objectiveTopic)}</dd>
+          <dt>${label("المراجع", "References")}</dt>
+          <dd lang="en" dir="ltr" data-reference-content>
+            ${links.length ? `<div class="reference-list">${links.join("")}</div>` : ""}
+            ${scope ? `<small>${escapeHtml(scope.title)}</small>` : ""}
+          </dd>
+        </dl>
+      </div>`;
     }
 
     function renderInformaticsFinalExplanation(question, sourceRefs = "", review = question.informaticsFinalReview) {
@@ -2405,6 +2480,7 @@
     }
 
     function gradingAnswersForQuestion(question) {
+      if (question.mockExamId) return [question.correctAnswer];
       if ((question.medicineFinalAudit || question.midterm444Review || question.batchOnly || question.subjectId === "informatics" || question.subjectId === "research" || question.subjectId === "radiology" || question.subjectId === "community" || question.subjectId === "medicine" && (question.assessment === "Midterm" || question.medicineMidLecture) || question.subjectId === "surgery" && question.surgeryReview) && question.giftReview?.policy === "gift-key-first") {
         return question.giftReview.gradingAnswers;
       }
@@ -2457,8 +2533,7 @@
         : escapeHtml(evidence.verified === false ? evidence.note : "No supporting lecture passage has been verified for this question. The clinical interpretation below is not a quotation from Teamwork 444.")}</p>`;
     }
 
-    function answerQuestion(questionId, optionId) {
-      const sourceQuestion = QUESTION_BANK.find(item => item.id === questionId);
+    function answerQuestion(questionId, optionId, sourceQuestion = QUESTION_BANK.find(item => item.id === questionId)) {
       if (!sourceQuestion) return;
       const question = globalThis.window?.GIFT445_DISPLAY_REVIEWED_QUESTION?.(sourceQuestion) || sourceQuestion;
       const canReviewWithoutChoices = question.batchOnly || question.subjectId === "radiology" || question.subjectId === "community"
@@ -2479,7 +2554,9 @@
         button.classList.toggle("incorrect", isSelected && gradingAnswers.length > 0 && !gradingAnswers.includes(optionId));
         button.setAttribute("aria-pressed", String(isSelected));
       });
-      card.querySelector(".answer-panel").classList.add("visible");
+      const feedback = card.querySelector(".answer-panel");
+      if (question.mockExamId && !feedback.childElementCount) feedback.innerHTML = renderMockExplanation(question);
+      feedback.classList.add("visible");
       if (reviewOnly) {
         const reviewButton = card.querySelector(".review-question-button");
         if (reviewButton) { reviewButton.disabled = true; reviewButton.textContent = "Reviewed"; }
@@ -2559,7 +2636,7 @@
       if (options.has(optionId) && !options.has(appState.quiz.firstAnswers[question.id])) {
         appState.quiz.firstAnswers[question.id] = options.has(previous) ? previous : optionId;
       }
-      answerQuestion(question.id, optionId);
+      answerQuestion(question.id, optionId, question);
       if (previous !== optionId && correct.size && options.has(optionId) && !correct.has(optionId)) {
         updateMistake(question, false);
       }
@@ -2616,7 +2693,9 @@
         if (scope && !scope.has(id)) continue;
         const question = questionById.get(id);
         if (!question || !quizScoreGrading(question).correct.size) continue;
-        rows.push({ question, entry, topic: question.cycle || question.surgeryLectures?.[0] || question.lecture || "General" });
+        const topic = question.mockExamId ? `Mock ${question.examNumber}`
+          : question.cycle || question.surgeryLectures?.[0] || question.lecture || "General";
+        rows.push({ question, entry, topic });
       }
       return rows.sort((a, b) => b.entry.lastMissedAt - a.entry.lastMissedAt || a.question.id.localeCompare(b.question.id));
     }
@@ -2822,6 +2901,7 @@
     }
 
     function batchDisplayName(subjectId, batch, assessment = null) {
+      if (subjectId === "surgery" && /^mock-[123]$/.test(batch)) return `Mock ${batch.slice(5)}`;
       if (subjectId === "medicine" && batch === "444-resit") return "Batch 444 Midterm Resit";
       let name = `Batch ${batch}`;
       if (subjectId === "surgery" && String(batch) === "444") name = "Q Bank 444";
@@ -2926,7 +3006,7 @@
   <script src="site-language-ar.js?v=20261215"></script>
   <script src="site-explanations-ar.js?v=20261208"></script>
   <script src="medicine-explanations-ar.js?v=20261214"></script>
-  <script src="site-language.js?v=20261215"></script>
-  <script src="site-interface.js?v=20261215"></script>
+  <script src="site-language.js?v=20261216-batches"></script>
+  <script src="site-interface.js?v=20261216-night"></script>
 </body>
 </html>

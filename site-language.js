@@ -19,6 +19,7 @@
   }
 
   const patterns = [
+    [/^Mock ([123])$/, (_, n) => `تجريبي ${"٠١٢٣"[n]}`],
     [/^(\d+) Gift \+ (\d+) practice$/, (_, gift, practice) => `${gift} من القيفت و${practice} للتدريب`],
     [/^(\d+) questions?$/, (_, count) => `عدد الأسئلة: ${count}`],
     [/^(\d+) of (\d+) source questions$/, (_, current, total) => `${current} من أصل ${total} سؤالًا`],
@@ -125,7 +126,7 @@
   const uiSelectors = [
     ".brand-copy > span", "#save-status", ".hero-copy h1", ".hero-copy .intro", ".hero-point",
     ".section-heading h2", ".section-heading p", ".subject-card h3", ".subject-card p", ".card-footer > span:first-child",
-    ".resume-copy > *", ".resume-actions button", ".workspace-label", ".workspace-head h2",
+    ".resume-copy > *", ".resume-copy .last-route", ".resume-actions button", ".workspace-label", ".workspace-head h2",
     ".workspace-path > span", ".workspace-path button", ".workspace > .source-note", ".route-section-head > *", ".route-card > strong",
     ".route-card > span", ".batch-toggle-copy > *", ".lecture-mix-group h3", ".lecture-mix-option strong",
     ".lecture-mix-option small", ".lecture-mix-summary > *", ".empty-state strong", ".empty-state p",
