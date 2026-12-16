@@ -19,21 +19,7 @@
       document.documentElement.dataset.theme = savedTheme || systemTheme;
     })();
   </script>
-  <script>
-    (() => {
-      if (window.location.protocol !== "https:") return;
-      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-      posthog.init("phc_ppYgmak7fUuL82DoFMm2bpbWqTzeMMeUo6bjWe2a4Ej3", {
-        api_host: "https://us.i.posthog.com",
-        defaults: "2026-05-30",
-        autocapture: false,
-        disable_session_recording: true,
-        person_profiles: "identified_only",
-        capture_pageview: true,
-        capture_pageleave: true
-      });
-    })();
-  </script>
+  <script src="site-analytics.js?v=1" async></script>
   <style>
     :where([lang="ar"]) {
       direction: rtl;
@@ -1382,7 +1368,6 @@
     for (const batch of Object.values(window.GIFT445_SURGERY_MOCKS || {})) {
       for (const question of batch) questionById.set(question.id, question);
     }
-    const completedQuizKeys = new Set();
     let appState = loadSavedState();
     let mistakeResetId = studyTracking.getResetId();
     let mistakeHistory = studyTracking.loadHistory();
@@ -1393,11 +1378,7 @@
     let mistakeResetPending = false;
 
     function captureAnalytics(eventName, properties = {}) {
-      if (!window.posthog?.capture) return;
-      window.posthog.capture(eventName, {
-        app: "gift445",
-        ...properties
-      });
+      window.GIFT445_CAPTURE?.(eventName, properties);
     }
 
     function quizAnalyticsProperties(navigation = appState.navigation, questionCount = appState.quiz.questionIds.length) {
@@ -1408,20 +1389,9 @@
         lecture: navigation.lecture || null,
         assessment: navigation.assessment || null,
         batch: navigation.batch || null,
+        is_mock: navigation.subjectId === "surgery" && navigation.mode === "batch" && /^mock-\d+$/.test(navigation.batch),
         question_count: questionCount
       };
-    }
-
-    function currentQuizKey() {
-      return [
-        appState.navigation.subjectId,
-        appState.navigation.mode,
-        appState.navigation.cycle,
-        appState.navigation.lecture,
-        appState.navigation.assessment,
-        appState.navigation.batch,
-        appState.quiz.questionIds.length
-      ].join("|");
     }
 
     function freshState() {
@@ -1613,12 +1583,10 @@
         : "Reset quiz progress across all subjects? Saved mistakes will remain.";
       if (!window.confirm(message)) return;
       captureAnalytics("progress_reset", {
-        subject: appState.navigation.subjectId || null,
-        quiz_mode: appState.navigation.mode || null,
-        answered_count: Object.keys(appState.quiz.answers).length
+        scope: "all_subjects",
+        answered_count: Object.values(appState.quiz.answers).filter(answer => answer !== "__reviewed__").length
       });
       appState = freshState();
-      completedQuizKeys.clear();
       try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       closeWorkspace();
       renderResumePanel();
@@ -2121,7 +2089,8 @@
       appState.navigation = navigation;
       appState.quiz.questionIds = ids;
       appState.quiz.currentIndex = resumeIndex >= 0 ? resumeIndex : 0;
-      captureAnalytics(resumeIndex >= 0 ? "quiz_resumed" : "quiz_started", quizAnalyticsProperties(navigation, ids.length));
+      // A saved route can still be resumed if a bank update removed the previous question.
+      captureAnalytics(resume ? "quiz_resumed" : "quiz_started", quizAnalyticsProperties(navigation, ids.length));
       renderQuestionSetView();
       persistState();
       renderResumePanel();
@@ -2542,7 +2511,6 @@
       const reviewOnly = canReviewWithoutChoices && optionId === "__reviewed__"
         && !question.options.some(option => (option.images || []).length || !isMissingSourceOption(option.text, question.subjectId, question.batchOnly));
       if (!reviewOnly && !question.options.some(option => option.id === optionId)) return;
-      const wasAlreadyAnswered = Boolean(appState.quiz.answers[questionId]);
       appState.quiz.answers[questionId] = optionId;
       persistState();
       const card = workspaceElement.querySelector(`[data-question-card="${questionId}"]`);
@@ -2567,22 +2535,6 @@
       if (meter) meter.value = answered;
       if (progress) {
         progress.innerHTML = `<strong>${appState.quiz.currentIndex + 1} of ${appState.quiz.questionIds.length}</strong> ${answered} answered`;
-      }
-      if (!wasAlreadyAnswered) {
-        captureAnalytics("question_answered", {
-          ...quizAnalyticsProperties(),
-          answered_count: answered
-        });
-      }
-      if (answered === appState.quiz.questionIds.length) {
-        const quizKey = currentQuizKey();
-        if (!completedQuizKeys.has(quizKey)) {
-          completedQuizKeys.add(quizKey);
-          captureAnalytics("quiz_completed", {
-            ...quizAnalyticsProperties(),
-            answered_count: answered
-          });
-        }
       }
     }
 
@@ -2633,14 +2585,37 @@
     function recordQuizAnswer(question, optionId, questions) {
       const previous = appState.quiz.answers[question.id];
       const { options, correct } = quizScoreGrading(question);
-      if (options.has(optionId) && !options.has(appState.quiz.firstAnswers[question.id])) {
+      const firstSelection = options.has(optionId) && !options.has(appState.quiz.firstAnswers[question.id]);
+      if (firstSelection) {
         appState.quiz.firstAnswers[question.id] = options.has(previous) ? previous : optionId;
       }
       answerQuestion(question.id, optionId, question);
       if (previous !== optionId && correct.size && options.has(optionId) && !correct.has(optionId)) {
         updateMistake(question, false);
       }
-      renderQuizResult(questions, appState.quiz.firstAnswers, { scrollOnCompletion: true });
+      const result = renderQuizResult(questions, appState.quiz.firstAnswers, { scrollOnCompletion: true });
+      if (appState.quiz.answers[question.id] !== optionId) return;
+      if (optionId === "__reviewed__") {
+        if (!previous) captureAnalytics("question_reviewed", quizAnalyticsProperties());
+        return;
+      }
+      // Only the first selection can complete a graded set, even after a reload.
+      if (!firstSelection || options.has(previous)) return;
+      const properties = {
+        ...quizAnalyticsProperties(),
+        answered_count: questions.filter(item => {
+          const answer = appState.quiz.answers[item.id];
+          return answer && answer !== "__reviewed__";
+        }).length
+      };
+      captureAnalytics("question_answered", { ...properties, is_scored: correct.size > 0 });
+      if (correct.size && result?.complete) {
+        captureAnalytics("quiz_completed", {
+          ...properties,
+          scored_count: result.scored,
+          ungraded_count: result.ungraded
+        });
+      }
     }
 
     function renderQuizResult(questions, answers, { retry = false, scrollOnCompletion = false } = {}) {
@@ -2662,7 +2637,7 @@
             renderQuestionSetView();
           }
         });
-        return;
+        return result;
       }
       const percent = result.scored ? new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 }).format(result.correct / result.scored) : "—";
       const details = result.scored
@@ -2685,6 +2660,7 @@
       if (scrollOnCompletion && !wasComplete && result.scored) {
         slot.scrollIntoView({ behavior: "smooth", block: "start" });
       }
+      return result;
     }
 
     function availableMistakes(scope = null) {
@@ -2964,7 +2940,11 @@
           return openQuestionSet(appState.navigation.title || "Mixed Lecture Quiz", questions, appState.navigation, true);
         }
       }
-      if (subjectId && mode === "lecture-mix" && appState.quiz.questionIds.length) return renderQuestionSetView();
+      if (subjectId && mode === "lecture-mix" && appState.quiz.questionIds.length) {
+        const count = appState.quiz.questionIds.filter(id => questionById.has(id)).length;
+        if (count) captureAnalytics("quiz_resumed", quizAnalyticsProperties(appState.navigation, count));
+        return renderQuestionSetView();
+      }
       if (subjectId && ["all", "assessment", "batch"].includes(mode)) return openCollection(subjectId, mode, assessment, batch, true);
       if (subjectId && cycle && mode === "cycle") return openCycleQuestions(subjectId, cycle, true, assessment);
       if (subjectId && lecture) return openLecture(subjectId, cycle, lecture, true, assessment);
