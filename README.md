@@ -11,7 +11,7 @@ A responsive question bank for Medicine, Surgery, Community Medicine, Informatic
 - Mobile-first, static hosting with no account required
 - Duplicate protection using stable question IDs, source locations, and normalized stems
 - Concise Arabic update strip highlighting new study features
-- Permanent Arabic reminder to refresh the page periodically for updates
+- Automatic GitHub Pages release checks every five minutes and when returning to the tab. Updates wait for saved progress and an idle home or subject menu.
 
 ## Project structure
 
@@ -107,6 +107,10 @@ Integration validation: `node tests/medicine-mid-444-renal-gi-review.test.cjs` (
 Release validation: `node tests/medicine-mid-publish.test.cjs` (all 687 Medicine MID explanations and final grading behavior) and `node tests/medicine-mid-lecture-evidence.test.cjs` (final provenance and rendering).
 
 Original-PDF evidence audit: 622 questions have checked original-page excerpts: 443 teaching passages and 179 explicitly marked background-only passages. 37 current-block questions have no verified supporting passage and show no lecture page claim; 28 older or unassigned questions also have no verified passage. Two excerpts are visually checked figure labels. Text quotations retain original wording with whitespace normalization only. Topic-only citations from earlier review stages are replaced at runtime by `medicine-mid-lecture-evidence.js`; they are not displayed as verified evidence. Original PDFs, full extracted page text, and the independent PDF validation script remain in the private reference directory outside the published site. Source-file hashes and page limits are recorded in the portable manifest in `tests/fixtures/`.
+
+## Releases
+
+GitHub Pages renders `pages.html` at `/index.html`. It includes the plain local `index.html` and applies the same build timestamp to its metadata, local script and stylesheet URLs, and `release.json`. Keep the existing `?v=` convention for local JS and CSS. To test a deployment, use a Jekyll build and compare the published timestamp with the one in the HTML. The unbuilt preview does not poll for deployments.
 
 ## Local preview
 

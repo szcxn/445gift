@@ -147,5 +147,5 @@ assert.deepEqual(byId.get('research-midterm-435-q013').sourceTables,[],'Followin
 const repeatedLabel=byId.get('research-midterm-431-q022');assert.deepEqual(repeatedLabel.options.map(o=>o.id),['A','B','C','D']);assert.deepEqual(repeatedLabel.options.map(o=>o.sourceLabel),['A','B','A','D']);assert.equal(repeatedLabel.sourceAnswer,'D');
 assert.ok(fixture.excludedIds.includes('research-final-435-q023'));assert.ok(fixture.excludedIds.includes('research-final-435-q023-o02'),'Both repeated Final-only source numbers must be accounted for and deferred');
 assert.match(html,/subjectId === "research" && assessment === "Final" \? "Lecture names only"/);
-assert.match(html,/حدثوا الصفحة بشكل دوري عشان توصلكم التحديثات/);
+assert.ok(html.includes('src="site-update.js?') && !html.includes('class="refresh-notice"'));
 console.log(`PASS: Research ${inScope.length} eligible occurrences from the preserved original bank, ${answerClicks} answer clicks/revisits, immutable source keys/tables/media, original exam labels, ${midTitles.size} MID and ${finalTitles.size} empty Final lecture names, checked PDF/PowerPoint evidence, and unchanged existing subjects.`);

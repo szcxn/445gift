@@ -75,8 +75,7 @@ const siteUpdates = html.match(/<aside class="site-updates"[\s\S]*?<\/aside>/)[0
 assert.ok(siteUpdates.includes("آخر التحديثات") && /<time datetime="\d{4}-\d{2}-\d{2}">[^<]*[٠-٩][^<]*<\/time>/.test(siteUpdates));
 const donationSection = html.match(/<section class="donation-section"[\s\S]*?<\/section>/)[0];
 assert.ok(donationSection.includes('lang="ar" dir="rtl"') && donationSection.includes("اضغط هنا للتبرع عبر إحسان"));
-const refreshNotice = html.match(/<p class="refresh-notice"[\s\S]*?<\/p>/)[0];
-assert.ok(refreshNotice.includes('lang="ar" dir="rtl"') && refreshNotice.includes("حدثوا الصفحة بشكل دوري عشان توصلكم التحديثات"));
+assert.ok(html.includes('src="site-update.js?') && !html.includes('class="refresh-notice"'));
 const languagePicker = html.match(/<div class="language-switch"[\s\S]*?<\/div>/)[0];
 assert.match(languagePicker, /data-language="en" lang="en" aria-pressed="true"/);
 assert.match(languagePicker, /data-language="ar" lang="ar" dir="rtl"/);
@@ -84,7 +83,7 @@ const interfaceCss = fs.readFileSync(path.join(root, "site-interface.css"), "utf
 assert.match(html, /<html lang="en" dir="ltr">/);
 assert.match(interfaceCss, /html\[lang=en\] \.ar[^{]*\{display:none!important/);
 const initialInterface = html.split("<body>")[1].split("</main>")[0]
-  .replace(donationSection, "").replace(refreshNotice, "").replace(siteUpdates, "").replace(languagePicker, "")
+  .replace(donationSection, "").replace(siteUpdates, "").replace(languagePicker, "")
   .replace(/<span class="ar">[\s\S]*?<\/span>(?=<span class="en">)/g, "");
 assert.doesNotMatch(initialInterface, /\p{Script=Arabic}/u, "The study interface starts in English");
 const medicalReviewStyle = html.match(/\.lecture-evidence, \.review-opinion\s*\{([^}]+)\}/)[1];

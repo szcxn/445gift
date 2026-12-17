@@ -9,7 +9,9 @@ const vm = require('node:vm');
 const fingerprints = [
   'a5ec26f2dad29c7290e0a0c4b3e3ae1ccc4281a3924bd4c650b971a7db51dfda',
   'acbb68f7beee4da7081f7b27df4b9a568132fb37a4a7cf1b9a36b0a5d1c2a7ee',
-  '342d4c8f1fbdc04ecdc1d885737192ac0b5aa56ac04cff2e0180580b4df148d4'
+  '342d4c8f1fbdc04ecdc1d885737192ac0b5aa56ac04cff2e0180580b4df148d4',
+  '1ec1b014445cf531c234e8037f6afa0353785825aebcd958367538d58869a462',
+  '07b14935a0f6180b532f4a0e1c22b4fb9c52ca895b158a31f631575ad38b7d01'
 ];
 const stable = (_,v) => v && typeof v==='object' && !Array.isArray(v)
   ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])) : v;
@@ -37,13 +39,13 @@ vm.runInContext(html.slice(html.indexOf('    function renderQuestion(question,')
 const batches = app.window.GIFT445_SURGERY_MOCKS;
 const slides = app.window.GIFT445_SURGERY_MOCK_SLIDES;
 
-test('The three Surgery practice batches preserve all supplied question fields and order',()=>{
+test('The five Surgery practice batches preserve all supplied question fields and order',()=>{
   const ids=new Set(),stems=new Set(),objectives=new Set();
-  assert.deepEqual(Object.keys(batches),['mock-1','mock-2','mock-3']);
-  for(const n of [1,2,3]){
+  assert.deepEqual(Object.keys(batches),['mock-4','mock-5','mock-1','mock-2','mock-3']);
+  for(const [position,n] of [4,5,1,2,3].entries()){
     const batch='mock-'+n;
     const questions=app.questionsForBatch('surgery','Midterm',batch);
-    assert.equal(app.batchDisplayName('surgery',batch,'Midterm'),'Mock '+n);
+    assert.equal(app.batchDisplayName('surgery',batch,'Midterm'),'Mock '+(position+1));
     assert.equal(app.batchCountLabel('surgery','Midterm',batch),'70 questions');
     assert.equal(questions.length,70);
     assert.equal(createHash('sha256').update(JSON.stringify(questions,stable)).digest('hex'),fingerprints[n-1]);
@@ -59,13 +61,14 @@ test('The three Surgery practice batches preserve all supplied question fields a
     }
     assert.deepEqual(tally(questions,'difficulty'),{Easy:7,Moderate:56,Hard:7});
     assert.deepEqual(tally(questions,'cognitiveLevel'),{Recall:21,Application:49});
-    assert.deepEqual(tally(questions,'correctAnswer'),{A:18,B:18,C:17,D:17});
+    assert.deepEqual(tally(questions,'correctAnswer'),n===5?{A:17,B:17,C:18,D:18}:{A:18,B:18,C:17,D:17});
     const sessions=Object.values(tally(questions,'lecture'));
     assert.equal(sessions.length,26);
-    assert(sessions.every(total=>total===2||total===3));
+    const distribution=n<=3 ? [0,8,18,0] : n===4 ? [1,6,19,0] : [1,7,17,1];
+    assert.deepEqual([1,2,3,4].map(size=>sessions.filter(x=>x===size).length),distribution);
   }
-  assert.equal(ids.size,210);
-  assert.equal(stems.size,210);
+  assert.equal(ids.size,350);
+  assert.equal(stems.size,350);
   assert.equal(objectives.size,125);
 });
 
@@ -103,7 +106,7 @@ test('Every practice question has local reference images with source and PDF pag
   }
 });
 
-test('Mock cards show difficulty up front, then the supplied key, explanation and open slides',()=>{
+test('Mock cards hide difficulty until the answer, then show the supplied key, explanation and open slides',()=>{
   for(const q of Object.values(batches).flat()){
     const grading=app.quizScoreGrading(q);
     assert.equal(grading.options.size,4);
@@ -111,9 +114,9 @@ test('Mock cards show difficulty up front, then the supplied key, explanation an
     const before=app.renderQuestion(q,q.questionNumber-1,70,null);
     assert(!before.includes('answer-panel visible') && !before.includes(app.escapeHtml(q.explanation)));
     assert.doesNotMatch(before,/mock-sources|mock-answer|medicine-slide|drive\.google\.com/);
-    assert(before.includes('data-difficulty="'+q.difficulty+'"'));
-    assert(before.includes({Easy:'سهل',Moderate:'متوسط',Hard:'صعب'}[q.difficulty]));
-    assert(before.indexOf('data-difficulty=')<before.indexOf('class="question-stem'));
+    assert.doesNotMatch(before,/data-difficulty|mock-explanation-heading/);
+    assert(!before.includes({Easy:'سهل',Moderate:'متوسط',Hard:'صعب'}[q.difficulty]));
+    assert(before.includes(app.batchDisplayName("surgery","mock-"+q.examNumber)));
     for(const choice of q.options){
       const after=app.renderQuestion(q,q.questionNumber-1,70,choice.id);
       assert.match(after,/answer-panel visible/);
@@ -122,6 +125,8 @@ test('Mock cards show difficulty up front, then the supplied key, explanation an
       assert.match(after,/Correct answer/);
       assert.match(after,/الإجابة الصحيحة/);
       assert(after.includes('data-difficulty="'+q.difficulty+'"'));
+      assert(after.indexOf('data-difficulty=')>after.indexOf('class="mock-explanation-heading"'));
+      assert(after.includes({Easy:'سهل',Moderate:'متوسط',Hard:'صعب'}[q.difficulty]));
       assert(after.includes(q.cognitiveLevel));
       assert(after.includes(app.escapeHtml(q.lecture)));
       assert(after.includes(app.escapeHtml(q.objectiveTopic)));

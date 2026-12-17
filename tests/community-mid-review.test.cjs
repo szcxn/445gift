@@ -142,7 +142,7 @@ if(sharedA&&sharedB){const a=sharedA.communitySourceIntegrity.sourceImages.find(
 // Public paths may contain only the actual Word appearance, not hidden crop areas.
 const hiddenHashes=new Set(questions.flatMap(q=>q.communitySourceIntegrity.sourceImages).filter(i=>i.sourceSha256!==i.sha256).map(i=>i.sourceSha256));
 for(const item of fs.readdirSync(path.join(root,'question-media/community'))){const file=path.join(root,'question-media/community',item);if(fs.statSync(file).isFile())assert.ok(!hiddenHashes.has(hash(fs.readFileSync(file))),`Uncropped legacy source image remains public: ${item}`);}
-assert.match(html,/حدثوا الصفحة بشكل دوري عشان توصلكم التحديثات/);
+assert.ok(html.includes('src="site-update.js?') && !html.includes('class="refresh-notice"'));
 assert.doesNotMatch(html,/localStorage\.clear\(/,'Progress storage was cleared');
 const merged=byCanonical.get('community-midterm-435-q023');assert.ok(merged);
 assert.equal(merged.sourceTables[0].sourceElementIndex,2158);assert.equal(merged.sourceTables[0].cellLayout[0][0].rowSpan,2);assert.equal(merged.sourceTables[0].cellLayout[0][1].colSpan,2);

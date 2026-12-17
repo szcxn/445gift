@@ -1,0 +1,11 @@
+---
+layout: null
+permalink: /index.html
+---
+{%- assign built = site.time | date: "%s" -%}
+{%- capture source -%}{% include_relative index.html %}{%- endcapture -%}
+{%- capture head -%}<head>
+  <meta name="gift-build" content="{{ built }}">{%- endcapture -%}
+{%- assign js = '.js?v=' | append: built | append: '-' -%}
+{%- assign css = '.css?v=' | append: built | append: '-' -%}
+{{- source | replace_first: '<head>', head | replace: '.js?v=', js | replace: '.css?v=', css -}}

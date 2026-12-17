@@ -92,7 +92,7 @@ const angiogram=byId.get('radiology-final-433-q044'),appearance=angiogram.radiol
 function rejectRawScreenshot(directory){for(const item of fs.readdirSync(directory,{withFileTypes:true})){if(item.name==='.git')continue;const file=path.join(directory,item.name);if(item.isDirectory())rejectRawScreenshot(file);else if(/\.(?:png|jpe?g|gif|webp)$/i.test(item.name))assert.notEqual(hash(fs.readFileSync(file)),appearance.sourceSha256,`Uncropped source screenshot published at ${file}`);}}
 rejectRawScreenshot(root);
 assert.ok(byId.get('radiology-midterm-432-q002').radiologySourceIntegrity.sourceImages[0].privacyRedactions.length,'Potential identifier in a non-diagnostic margin was not removed');
-assert.match(html,/حدثوا الصفحة بشكل دوري عشان توصلكم التحديثات/);
+assert.ok(html.includes('src="site-update.js?') && !html.includes('class="refresh-notice"'));
 
 // Exercise the reviewed bank used by the student-facing routes, including batch-only entries.
 const radiologySourceRows = live.window.GIFT445_EXTEND_BATCH_BANK(questions).filter(q => q.subjectId === 'radiology');

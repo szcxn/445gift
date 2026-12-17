@@ -19,7 +19,7 @@
   }
 
   const patterns = [
-    [/^Mock ([123])$/, (_, n) => `تجريبي ${"٠١٢٣"[n]}`],
+    [/^Mock ([1-5])$/, (_, n) => `تجريبي ${"٠١٢٣٤٥"[n]}`],
     [/^(\d+) Gift \+ (\d+) practice$/, (_, gift, practice) => `${gift} من القيفت و${practice} للتدريب`],
     [/^(\d+) questions?$/, (_, count) => `عدد الأسئلة: ${count}`],
     [/^(\d+) of (\d+) source questions$/, (_, current, total) => `${current} من أصل ${total} سؤالًا`],

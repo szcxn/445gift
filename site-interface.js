@@ -261,7 +261,9 @@ function searchWithin(area,items,options={}){
    const title=e.dataset.lecture||e.querySelector('input')?.dataset.lecture||e.querySelector('strong')?.textContent||'';
    const alias=aliases.filter(([test])=>test.test(title)).map(([,a])=>a).join(' ');
    const group=e.closest('.lecture-mix-group')?.querySelector('h3')?.textContent||'';
-   return {el:e,key:normalize([title,alias,group,e.dataset.batch||'',e.querySelector('strong')?.textContent||''].join(' '))};
+   // Mock IDs track saved attempts, not the number shown in the menu.
+   const batch=e.dataset.batch||'';
+   return {el:e,key:normalize([title,alias,group,batch.startsWith('mock-')?'':batch].join(' '))};
  });
  function filter(){
   const parts=normalize(input.value).split(' ').filter(Boolean);

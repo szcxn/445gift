@@ -229,8 +229,6 @@
     .site-updates time { color: var(--muted); font-size: .82rem; }
     .site-updates p { margin: 6px 0 0; font-size: .95rem; }
 
-    .refresh-notice { margin: 0; }
-    .refresh-notice strong { position: absolute; clip-path: inset(50%); }
 
     .hero {
       position: relative;
@@ -1107,7 +1105,7 @@
       *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
     }
   </style>
-  <link rel="stylesheet" href="site-interface.css?v=20261216-slides">
+  <link rel="stylesheet" href="site-interface.css?v=20261217-mocks">
 </head>
 <body>
   <main class="page">
@@ -1190,9 +1188,6 @@
       <section class="workspace" id="workspace" aria-live="polite"></section>
     </section>
 
-    <div class="noteline" dir="rtl" lang="ar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M21 20v-6h-6M3.6 10a8.6 8.6 0 0 1 16-2M20.4 14a8.6 8.6 0 0 1-16 2"/></svg>
-      <p class="refresh-notice" lang="ar" dir="rtl"><strong>تنبيه:</strong> حدثوا الصفحة بشكل دوري عشان توصلكم التحديثات.</p>
-    </div>
     <section class="donation-section" aria-label="Ehsan donation campaign">
       <div class="donation-wrap">
         <a class="donation-note" href="https://ehsan.sa/donationcampaign/details/1266759" target="_blank" rel="noopener noreferrer" lang="ar" dir="rtl" aria-label="تبرع عبر إحسان">دقيقة من وقتك تبارك لك في مالك وفي عملك</a>
@@ -1272,8 +1267,8 @@
   <script src="older-radiology-references.js?v=20261208"></script>
   <script src="existing-concept-references.js?v=1"></script>
   <script src="medicine-research-reference-audit.js?v=2"></script>
-  <script src="surgery-mocks/batches.js?v=1"></script>
-  <script src="surgery-mocks/slides.js?v=1"></script>
+  <script src="surgery-mocks/batches.js?v=2"></script>
+  <script src="surgery-mocks/slides.js?v=2"></script>
   <script src="surgery-445-scope.js?v=1"></script>
   <script src="surgery-445-references.js?v=1"></script>
   <script src="site-content-review.js?v=20261208-medicine"></script>
@@ -1369,6 +1364,7 @@
       for (const question of batch) questionById.set(question.id, question);
     }
     let appState = loadSavedState();
+    let quizSaveFailed = false;
     let mistakeResetId = studyTracking.getResetId();
     let mistakeHistory = studyTracking.loadHistory();
     let mistakeReview = loadSavedMistakeReview();
@@ -1433,7 +1429,9 @@
             mode: typeof parsed.navigation?.mode === "string" ? parsed.navigation.mode : null,
             assessment: typeof parsed.navigation?.assessment === "string" ? parsed.navigation.assessment : null,
             batch: typeof parsed.navigation?.batch === "string" ? parsed.navigation.batch : null,
-            title: typeof parsed.navigation?.title === "string" ? parsed.navigation.title : null
+            title: subjectId === "surgery" && /^mock-\d+$/.test(parsed.navigation.batch)
+              ? batchDisplayName(subjectId, parsed.navigation.batch)
+              : typeof parsed.navigation?.title === "string" ? parsed.navigation.title : null
           },
           quiz: {
             questionIds: Array.isArray(parsed.quiz?.questionIds) ? parsed.quiz.questionIds.filter(id => typeof id === "string") : [],
@@ -1453,16 +1451,23 @@
       const hasQuizState = appState.quiz.questionIds.length > 0 || Object.keys(appState.quiz.answers).length > 0 || appState.quiz.flagged.length > 0;
       if (!hasQuizState) {
         appState.savedAt = 0;
-        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {
+          quizSaveFailed = true;
+          saveStatus.textContent = "Saving unavailable";
+          return false;
+        }
+        quizSaveFailed = false;
         saveStatus.textContent = "Local saving ready";
         return true;
       }
       appState.savedAt = Date.now();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        quizSaveFailed = false;
         saveStatus.textContent = hasResumableProgress() ? "Progress saved on this device" : "Local saving ready";
         return true;
       } catch (_) {
+        quizSaveFailed = true;
         saveStatus.textContent = "Saving unavailable";
         return false;
       }
@@ -1587,13 +1592,12 @@
         answered_count: Object.values(appState.quiz.answers).filter(answer => answer !== "__reviewed__").length
       });
       appState = freshState();
-      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      if (persistState()) saveStatus.textContent = "No saved progress";
       closeWorkspace();
       renderResumePanel();
-      saveStatus.textContent = "No saved progress";
     }
 
-    function openSubject(subjectId) {
+    function openSubject(subjectId, restoring = false) {
       const subject = SUBJECTS.find(item => item.id === subjectId);
       if (!subject) return;
       const questions = questionsFor(subjectId);
@@ -1640,7 +1644,7 @@
         .flatMap(question => (informaticsBank && question.lecture ? [question.lecture] : lectureTitlesForQuestion(question, subjectId))
           .map(lecture => `${question.cycle || ""}|${lecture}`))).size;
 
-      captureAnalytics("subject_opened", {
+      if (!restoring) captureAnalytics("subject_opened", {
         subject: subjectId,
         question_count: questions.length,
         cycle_count: cycles.length,
@@ -2192,7 +2196,7 @@
         ? appState.navigation.batch || question.sourceBatch
         : newestBatch > 0 ? String(newestBatch) : question.sourceBatch;
       const examLabel = question.subjectId === "medicine" || question.surgeryReview ? [...new Set(sourceLocations.map(location => question.surgeryReview ? location.originalAssessment || location.assessment : location.assessment).filter(Boolean))].join(" / ") || question.assessment : question.assessment;
-      const questionMeta = question.mockExamId ? `Mock ${question.examNumber}`
+      const questionMeta = question.mockExamId ? batchDisplayName("surgery", `mock-${question.examNumber}`)
         : question.subjectId === "medicine" && sourceLocations[0]?.batchRoute === "444-resit"
         ? [batchDisplayName(question.subjectId, sourceLocations[0].batchRoute), question.cycle].join(" · ")
         : question.midterm444Review
@@ -2261,15 +2265,14 @@
     }
 
     function renderMockInfo(question) {
-      const difficulty = { Easy: "سهل", Moderate: "متوسط", Hard: "صعب" };
       const skill = { Recall: "تذكّر", Application: "تطبيق" };
       return `<bdi dir="ltr">Q${question.questionNumber}</bdi><div class="mock-info">
         ${mockLabel(skill[question.cognitiveLevel], question.cognitiveLevel)}
-        <strong data-difficulty="${escapeHtml(question.difficulty)}">${mockLabel(difficulty[question.difficulty], question.difficulty)}</strong>
       </div>`;
     }
 
     function renderMockExplanation(question) {
+      const difficulty = { Easy: "سهل", Moderate: "متوسط", Hard: "صعب" };
       const label = mockLabel;
       const catalog = window.GIFT445_SURGERY_MOCK_SLIDES;
       const pages = catalog?.questions[question.id] || [];
@@ -2299,7 +2302,10 @@
           </div>
         </div>
         <div class="medicine-explanation">
-          <strong>${label("الشرح", "Explanation")}</strong>
+          <div class="mock-explanation-heading">
+            <strong>${label("الشرح", "Explanation")}</strong>
+            <span data-difficulty="${escapeHtml(question.difficulty)}">${label(difficulty[question.difficulty], question.difficulty)}</span>
+          </div>
           <p lang="en" dir="ltr" data-reference-content>${escapeHtml(question.explanation)}</p>
         </div>
         ${slides.join("")}
@@ -2669,7 +2675,7 @@
         if (scope && !scope.has(id)) continue;
         const question = questionById.get(id);
         if (!question || !quizScoreGrading(question).correct.size) continue;
-        const topic = question.mockExamId ? `Mock ${question.examNumber}`
+        const topic = question.mockExamId ? batchDisplayName("surgery", `mock-${question.examNumber}`)
           : question.cycle || question.surgeryLectures?.[0] || question.lecture || "General";
         rows.push({ question, entry, topic });
       }
@@ -2877,7 +2883,11 @@
     }
 
     function batchDisplayName(subjectId, batch, assessment = null) {
-      if (subjectId === "surgery" && /^mock-[123]$/.test(batch)) return `Mock ${batch.slice(5)}`;
+      // Keep the batch IDs stable for saved attempts. Display numbers follow the menu.
+      if (subjectId === "surgery" && /^mock-\d+$/.test(batch)) {
+        const position = Object.keys(window.GIFT445_SURGERY_MOCKS || {}).indexOf(batch);
+        if (position >= 0) return `Mock ${position + 1}`;
+      }
       if (subjectId === "medicine" && batch === "444-resit") return "Batch 444 Midterm Resit";
       let name = `Batch ${batch}`;
       if (subjectId === "surgery" && String(batch) === "444") name = "Q Bank 444";
@@ -2959,13 +2969,19 @@
     function closeWorkspace() {
       workspaceElement.classList.remove("visible");
       workspaceElement.innerHTML = "";
+      window.dispatchEvent(new Event("gift-home"));
     }
+
+    // Each quiz action saves synchronously. Writing again at exit could undo
+    // a more recent answer or a reset made from a second tab.
+    window.GIFT445_CAN_UPDATE = () =>
+      !quizSaveFailed && !pendingMistakeWrites && !mistakeResetPending && mistakeSavingAvailable;
+    window.GIFT445_RESTORE_SUBJECT = id => openSubject(id, true);
 
     applyTheme(root.dataset.theme || "light");
     renderSubjects();
     importSavedMistakes();
     renderMistakesPanel();
-    window.addEventListener("pagehide", persistState);
     window.addEventListener("storage", event => {
       if (event.key === studyTracking.RESET_KEY || event.key === null) syncMistakeReset();
       if ((event.key === studyTracking.historyKey(mistakeResetId) || event.key === null) && !pendingMistakeWrites) {
@@ -2977,7 +2993,7 @@
         mistakeReview = loadSavedMistakeReview();
         if (workspaceElement.querySelector(".mistakes-filters")) renderMistakesView();
       }
-      if ((event.key === STORAGE_KEY || event.key === null) && !workspaceElement.querySelector(".question-list:not(.mistake-practice)")) {
+      if (!quizSaveFailed && (event.key === STORAGE_KEY || event.key === null) && !workspaceElement.querySelector(".question-list:not(.mistake-practice)")) {
         appState = loadSavedState();
         renderResumePanel();
       }
@@ -2986,7 +3002,8 @@
   <script src="site-language-ar.js?v=20261215"></script>
   <script src="site-explanations-ar.js?v=20261208"></script>
   <script src="medicine-explanations-ar.js?v=20261214"></script>
-  <script src="site-language.js?v=20261216-batches"></script>
-  <script src="site-interface.js?v=20261216-night"></script>
+  <script src="site-language.js?v=20261217-mocks"></script>
+  <script src="site-interface.js?v=20261217-mocks"></script>
+  <script src="site-update.js?v=1"></script>
 </body>
 </html>
