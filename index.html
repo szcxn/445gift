@@ -1358,6 +1358,24 @@
     const mistakesPanel = document.getElementById("mistakes-panel");
     const saveStatus = document.getElementById("save-status");
     const studyTracking = window.GIFT445_STUDY_TRACKING;
+    // Retire only the separate Surgery midterm Q Bank. Gift uses 444-gift.
+    // Apply after source reconciliation so the original records and saved answers stay intact.
+    function retireSurgeryMidtermQBank() {
+      const batches = window.GIFT445_ORIGINAL_BATCH_INDEX.surgery;
+      const key = "Midterm|444";
+      const retired = new Set(batches[key]);
+      delete batches[key];
+      window.GIFT445_BATCH_SOURCE_COUNTS.surgery = window.GIFT445_BATCH_SOURCE_COUNTS.surgery
+        .filter(row => row.assessment !== "Midterm" || String(row.batchRoute || row.batch) !== "444");
+      for (let i = QUESTION_BANK.length - 1; i >= 0; i--) {
+        const q = QUESTION_BANK[i];
+        if (retired.has(q.id) && q.subjectId === "surgery" && q.sourceLabel === "Q Bank") {
+          QUESTION_BANK.splice(i, 1);
+        }
+      }
+    }
+    retireSurgeryMidtermQBank();
+
     const questionById = new Map(QUESTION_BANK.map(question => [question.id, question]));
     // Practice batches share saved progress and retries, but never enter the Gift or lecture catalogs.
     for (const batch of Object.values(window.GIFT445_SURGERY_MOCKS || {})) {
@@ -2012,7 +2030,7 @@
         const byId = new Map(QUESTION_BANK.map(question => [question.id, question]));
         return originalIds.map(id => byId.get(id)).filter(Boolean);
       }
-      const matchingLocation = question => (question.sourceLocations || []).find(location => location.assessment === assessment && String(location.batch) === String(batch));
+      const matchingLocation = question => (question.sourceLocations || []).find(location => location.assessment === assessment && String(location.batchRoute || location.batch) === String(batch));
       return QUESTION_BANK
         .filter(question => question.subjectId === subjectId && !question.batchOnly && matchingLocation(question))
         .sort((left, right) => {
@@ -2035,7 +2053,7 @@
       if (Number.isFinite(originalCount)) return questions.length === originalCount ? `${questionCountLabel(questions.length)} · Original batch` : `${questions.length} of ${originalCount} source questions${questions.length ? "" : " · None in current scope"}`;
       if (subjectId === "surgery") return questionCountLabel(questions.length);
       const sourceEntries = questions.reduce((total, question) => total + (question.sourceLocations || [])
-        .filter(location => location.assessment === assessment && String(location.batch) === String(batch)).length, 0);
+        .filter(location => location.assessment === assessment && String(location.batchRoute || location.batch) === String(batch)).length, 0);
       return sourceEntries === questions.length
         ? questionCountLabel(questions.length)
         : `${sourceEntries} source entries · ${questions.length} unique questions`;

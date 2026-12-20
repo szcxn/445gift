@@ -151,3 +151,20 @@ test('Mock cards hide difficulty until the answer, then show the supplied key, e
     }
   }
 });
+
+test('Published Surgery routes retire only Midterm Q Bank 444 and preserve Gift, Final and mocks',()=>{
+  const start=html.indexOf('    function retireSurgeryMidtermQBank(');
+  const index=app.window.GIFT445_ORIGINAL_BATCH_INDEX.surgery;
+  const retired=new Set(index['Midterm|444']);
+  assert.equal(retired.size,104);
+  const expected=vm.runInContext('QUESTION_BANK.map(q=>q.id)',app).filter(id=>!retired.has(id));
+  vm.runInContext(html.slice(start,html.indexOf('    const questionById =',start)),app);
+  assert.deepEqual(vm.runInContext('QUESTION_BANK.map(q=>q.id)',app),expected);
+  assert(!('Midterm|444' in index));
+  assert(!app.window.GIFT445_BATCH_SOURCE_COUNTS.surgery.some(row=>row.assessment==='Midterm'&&row.batch==='444'));
+  assert.equal(app.questionsForBatch('surgery','Midterm','444').length,0);
+  assert.equal(app.questionsForBatch('surgery','Midterm','444-gift').length,48);
+  assert.equal(app.questionsForBatch('surgery','Final','444').length,38);
+  assert.equal(Object.values(index).flat().length,1222);
+  assert.equal(Object.values(app.window.GIFT445_SURGERY_MOCKS).flat().length,350);
+});
