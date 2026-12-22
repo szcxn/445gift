@@ -230,6 +230,25 @@
     .site-updates p { margin: 6px 0 0; font-size: .95rem; }
 
 
+    .welcome .prayer-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 11px 0 0;
+      color: var(--muted);
+      font: 600 14px/1.65 "Cairo", "Tajawal", sans-serif;
+    }
+    .prayer-note::before,
+    .prayer-note::after {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(to right, currentColor, transparent);
+      opacity: .45;
+    }
+    .prayer-note::after { transform: scaleX(-1); }
+
     .hero {
       position: relative;
       display: grid;
@@ -1175,6 +1194,7 @@
           <div id="matches" role="listbox" hidden></div>
           <span id="hit-count" class="sr" role="status"></span>
         </div>
+        <p class="prayer-note" lang="ar" dir="rtl">لا تنسوني من دعواتكم الطيبة</p>
       </div>
     </section>
     <section aria-labelledby="subjects-title">
