@@ -48,11 +48,12 @@ live.workspaceElement={innerHTML:'',classList:{add(){}},querySelector:()=>null,q
 live.appState={navigation:{},quiz:{questionIds:[],currentIndex:0,answers:{},flagged:[]}};
 for(const subject of ['research','radiology','community']){
  live.openSubject(subject);const menu=live.workspaceElement.innerHTML;
- assert.match(menu,/By Batch includes the complete original banks/);assert.match(menu,/data-mode="assessment" data-assessment="Final" disabled/);
+ assert.match(menu,/By Batch includes the complete original banks/);assert.equal(/data-mode="assessment" data-assessment="Final" disabled/.test(menu),subject!=="community");
  const rows=fixture.sourceCounts[subject];assert.equal([...menu.matchAll(/class="route-card batch-card"/g)].length,rows.length);
  for(const row of rows){const n=live.questionsForBatch(subject,row.assessment,row.batch).length;assert.equal(n,row.count);assert.equal(live.batchCountLabel(subject,row.assessment,row.batch),`${n} questions · Original batch`);const pattern=new RegExp(`<button class="route-card batch-card"[^>]*data-assessment="${row.assessment}" data-batch="${row.batch}"[^>]*>`);const card=menu.match(pattern)?.[0];assert.ok(card);assert.equal(card.includes('disabled'),false);}
  const finalNames=live.window[`GIFT445_${subject.toUpperCase()}_CATALOG`].filter(g=>g.assessment==='Final').flatMap(g=>g.lectures);
- for(const lecture of finalNames)assert.equal(live.questionsFor(subject).filter(q=>q.lecture===lecture&&live.isQuestionAvailableInLecture(q,subject)).length,0);
+ if(subject==="community")assert.ok(live.questionsForAssessment(subject,"Final").length>0);
+ else for(const lecture of finalNames)assert.equal(live.questionsFor(subject).filter(q=>q.lecture===lecture&&live.isQuestionAvailableInLecture(q,subject)).length,0);
 }
 assert.equal(live.batchCountLabel('research','Final','442'),'39 questions · Original batch');
 assert.equal(live.batchCountLabel('radiology','Final','436'),'31 questions · Original batch');

@@ -69,15 +69,17 @@ for(const name of ['deduplicateQuestions','questionsFor','lectureTitlesForQuesti
 live.QUESTION_BANK=questions;live.SUBJECTS=[{id:'community',name:'Community'}];
 for(const name of ['captureAnalytics','renderQuestionSetView','persistState','renderResumePanel'])live[name]=()=>{};live.quizAnalyticsProperties=()=>({});
 assert.equal(live.deduplicateQuestions(questions).length,questions.length,'Distinct source images and original exam occurrences were merged');
-assert.deepEqual(plain(live.questionsForAssessment('community','Midterm')).map(q=>q.id),questions.filter(q=>midTitles.has(q.lecture)).map(q=>q.id));assert.equal(live.questionsForAssessment('community','Final').length,0);
-for(const q of questions){live.appState={navigation:{},quiz:{questionIds:[],currentIndex:0,answers:{},flagged:[]}};live.openLecture('community',null,q.lecture);assert.equal(live.appState.quiz.questionIds.includes(q.id),midTitles.has(q.lecture),q.id);assert.ok(live.questionsForBatch('community',q.assessment,q.sourceBatch).some(x=>x.id===q.id),q.id);}
-for(const title of finalTitles){live.appState.quiz.questionIds=[];live.openLecture('community',null,title);assert.equal(live.appState.quiz.questionIds.length,0);}
+for(const [term,titles] of [['Midterm',midTitles],['Final',finalTitles]]){
+ const expected=questions.filter(q=>live.lectureTitlesForQuestion(q,'community').some(t=>titles.has(t)));
+ assert.deepEqual(plain(live.questionsForAssessment('community',term)).map(q=>q.id),expected.map(q=>q.id));
+}
+for(const q of questions)assert.ok(live.questionsForBatch('community',q.assessment,q.sourceBatch).some(x=>x.id===q.id),q.id);
 for(const name of ['openSubject','questionCountLabel','batchCountLabel','batchDisplayName'])load(name);
 live.CYCLE_ORDER=[];live.workspaceHeader=t=>t;live.escapeHtml=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));live.bindWorkspaceClose=()=>{};
 live.workspaceElement={innerHTML:'',classList:{add(){}},querySelector:()=>null,querySelectorAll:()=>[],scrollIntoView(){}};live.openSubject('community');
-const menu=live.workspaceElement.innerHTML;assert.match(menu,/data-mode="assessment" data-assessment="Final" disabled/);assert.match(menu,/By Batch includes the complete original banks/);
+const menu=live.workspaceElement.innerHTML;assert.doesNotMatch(menu,/data-mode="assessment" data-assessment="Final" disabled/);assert.match(menu,/By Batch includes the complete original banks/);
 const cards=[...menu.matchAll(/<button class="route-card direct-lecture-card"[\s\S]*?<\/button>/g)].map(m=>m[0]);assert.equal(cards.length,catalogTitles.length);
-for(const title of finalTitles){const card=cards.find(c=>c.includes(`data-lecture="${live.escapeHtml(title)}"`));assert.ok(card&&card.includes(' disabled')&&card.includes('Lecture names only'),title);}
+for(const title of finalTitles){const card=cards.find(c=>c.includes(`data-lecture="${live.escapeHtml(title)}"`));assert.ok(card,title);assert.equal(card.includes(' disabled'),!questions.some(q=>live.lectureTitlesForQuestion(q,'community').includes(title)),title);}
 const renderer={appState:{navigation:{mode:'lecture',assessment:null},quiz:{answers:{},questionIds:questions.map(q=>q.id),currentIndex:0}},SUBJECTS:[{id:'community',name:'Community'}],QUESTION_BANK:questions,escapeHtml:live.escapeHtml,persistState(){},captureAnalytics(){},quizAnalyticsProperties:()=>({}),completedQuizKeys:new Set(),currentQuizKey:()=> 'community-test'};
 vm.createContext(renderer);vm.runInContext(html.slice(html.indexOf('    function renderQuestion(question,'),html.indexOf('    function questionCountLabel(')),renderer);load('batchDisplayName',renderer);
 let clicks=0;
@@ -151,7 +153,7 @@ const table32=byCanonical.get('community-midterm-432-q032'),table33=byCanonical.
 assert.equal(table32.sourceTables[0].sourceElementIndex,3212);assert.deepEqual(table32.sourceTables,table33.sourceTables,'Shared screening table lost its native binding');
 assert.equal(table32.sourceTables[0].rows[1][2],'1500');assert.equal(byCanonical.get('community-midterm-432-q031')?.sourceTables.length||0,0,'Following screening table remained on preceding question');
 const table60=byCanonical.get('community-midterm-431-q060');assert.ok(table60);assert.equal(table60.sourceTables[0].sourceElementIndex,3813);assert.equal(table60.sourceTables[0].cellLayout[0][0].rowSpan,2);assert.equal(byCanonical.get('community-midterm-431-q059').sourceTables.length,0);
-console.log(`PASS: Community ${questions.length} original reviewed occurrences; ${clicks} answer clicks/revisits; ${midTitles.size} MID/${finalTitles.size} names-only Final lectures; immutable original keys/labels/tables/images; strict legacy IDs; exact page/slide/paragraph evidence and previous subjects preserved.`);
+console.log(`PASS: Community ${questions.length} original reviewed occurrences; ${clicks} answer clicks/revisits; ${midTitles.size} MID/${finalTitles.size} Final lectures; immutable original keys/labels/tables/images; strict legacy IDs; exact page/slide/paragraph evidence and previous subjects preserved.`);
 
 const bankStart=html.indexOf('    const QUESTION_BANK =');
 const buildBank=html.slice(bankStart,html.indexOf('\n\n',bankStart)).replace('const QUESTION_BANK','window.fullBank');
@@ -185,9 +187,32 @@ for(const [key,ids] of Object.entries(live.window.GIFT445_ORIGINAL_BATCH_INDEX.c
  const [assessment,batch]=key.split('|');
  assert.deepEqual(plain(live.questionsForBatch('community',assessment,batch).map(q=>q.id)),plain(ids));
 }
+const community=fullBank.filter(q=>q.subjectId==='community');
+const finalGift=community.filter(q=>q.assessment==='Final');
+assert.equal(finalGift.length,345);
+const midSet=new Set(live.questionsForAssessment('community','Midterm').map(q=>q.id));
+const finalSet=new Set(live.questionsForAssessment('community','Final').map(q=>q.id));
+assert.equal(midSet.size,545);
+assert.equal(finalSet.size,323);
+assert.equal(finalGift.filter(q=>midSet.has(q.id)).length,155);
+assert.equal(finalGift.filter(q=>finalSet.has(q.id)).length,189);
+assert.equal(finalGift.filter(q=>!midSet.has(q.id)&&!finalSet.has(q.id)).length,20);
+for(const title of catalogTitles){
+ live.appState={navigation:{},quiz:{questionIds:[],currentIndex:0,answers:{},flagged:[]}};
+ live.openLecture('community',null,title);
+ const ids=plain(live.appState.quiz.questionIds);
+ const expected=Array.from(community).filter(q=>live.lectureTitlesForQuestion(q,'community').includes(title));
+ assert.ok(ids.length,title);
+ assert.deepEqual(ids.slice().sort(),expected.map(q=>q.id).sort(),title);
+ for(const q of expected)assert.ok((q.communityReview||q.midterm444Review||q.batchReview)?.explanation,q.id);
+}
+for(const [key,n,title] of [['Final|438',11,'Prevention & Control II'],['Final|430',26,'Prevention & Control I'],['Final|438',73,'Occupational health'],['Midterm|444',10,'Foodborne diseases'],['Final|439',24,'Seminar: Road traffic accidents']]){
+ const id=live.window.GIFT445_ORIGINAL_BATCH_INDEX.community[key][n-1];
+ assert.ok(live.lectureTitlesForQuestion(live.questionById.get(id),'community').includes(title),id);
+}
 load('resumeNavigation');
 const active=live.questionsFor('community').find(q=>q.lecture==='Burden of disease');
-const retired=fullBank.find(q=>q.subjectId==='community'&&q.lecture==='Mental Health');
+const retired=fullBank.find(q=>q.subjectId==='community'&&q.lecture==='Introduction to Public Health and Preventive Medicine (Course introduction)');
 let resumed;
 live.openCollection=(...args)=>{resumed=args;};
 live.openQuestionSet=(...args)=>{resumed=args;};

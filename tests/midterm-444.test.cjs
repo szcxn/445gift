@@ -96,7 +96,7 @@ test('all added questions reveal a Gift key, an individual explanation, and evid
       assert.deepEqual(plain(after.gradingAnswersForQuestion(question)), [question.sourceAnswer], question.id);
     }
     const followsCatalog = ['community', 'research'].includes(question.subjectId);
-    const inPractice = (!question.batchOnly || followsCatalog && question.midtermLecturePractice)
+    const inPractice = question.subjectId === "community" ? after.isQuestionAvailableInLecture(question, "community") : (!question.batchOnly || followsCatalog && question.midtermLecturePractice)
       && (!followsCatalog || after.isQuestionAvailableInLecture(question, question.subjectId));
     assert.equal(after.questionsFor(question.subjectId).includes(question), Boolean(inPractice), question.id);
     if (question.batchOnly && !inPractice) assert.match(feedback, /Current course topic:|outside the listed Radiology midterm lectures/, question.id);

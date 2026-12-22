@@ -130,7 +130,8 @@ for (const question of questions.filter(question => question.batchOnly)) {
       `${question.id}: inherited source evidence diverged from the explicitly linked study question`);
   }
 }
-for (const subject of ['community', 'research', 'radiology']) {
+assert.ok(context.questionsForAssessment('community','Final').length>0);
+for (const subject of ['research', 'radiology']) {
   assert.equal(context.questionsForAssessment(subject, 'Final').length, 0, `${subject}: Final-only questions leaked into lecture practice`);
 }
 for (const question of questions.filter(question => question.subjectId === 'informatics' && question.informaticsReviewStatus === 'deferred')) {

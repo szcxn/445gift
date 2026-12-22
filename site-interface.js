@@ -373,6 +373,20 @@ function upgradeCourse(head){
      groupSurgeryBatches(panel,items);
    }
    else if(info)info.innerHTML=duo('الأسئلة والمفاتيح بترتيبها في القيفت الأصلي.','Questions and keys in the original Gift order.');
+   if(id==='community'){
+     const grid=panel.querySelector('.route-grid');
+     for(const term of ['Midterm','Final']){
+       const cards=items.filter(card=>card.dataset.assessment===term);
+       if(!cards.length)continue;
+       const section=node('section','batch-group community-batches');
+       section.dataset.term=term;
+       const list=node('div','route-grid');
+       list.append(...cards);
+       section.append(node('h3','',symbols.groups+duo(term==='Midterm'?'دفعات الميد':'دفعات الفاينل',term+' batches')),list);
+       panel.append(section);
+     }
+     if(!grid.childElementCount)grid.remove();
+   }
    searchWithin(panel,items,{batch:true});
    const unit=id==='surgery' ? duo(' مجموعة',' sets') : duo(' اختبار',' exams');
    fragment.append(foldContent('batch-list','by-batch',symbols.paper,duo('اختبارات الدفعات','Batch exams'),simpleTotal(items.length)+unit,panel,batch));
@@ -400,7 +414,8 @@ function upgradeCourse(head){
  if(note){
    if(id==='informatics')note.innerHTML=duo('أسئلة المحاضرات من الميد والفاينل، وتبدأ بأحدث دفعة. كل اختبار دفعة يحتفظ بالأسئلة الأصلية وترتيبها.','Lecture practice uses both exams and starts with the newest batch. Batch exams keep the original question order.');
    if(id==='surgery')note.innerHTML=duo('محاضرات الميد مرتبة حسب جدول دفعة ٤٤٥.','Midterm lectures follow the 445 schedule.');
-   if(['research','community','radiology'].includes(id)){
+   if(id==='community')note.innerHTML=duo('المحاضرات مرتبة حسب جدول ٤٤٥ وتشمل الأسئلة المرتبطة بها من الميد والفاينل. في قسم الدفعات، كل اختبار بترتيبه الأصلي.','Lectures follow the 445 schedule and include relevant questions from both exams. Batch exams keep the original order.');
+   if(['research','radiology'].includes(id)){
      note.innerHTML=duo('تضم محاضرات الميد أسئلتها من اختبارات الميد والفاينل. محاضرات الفاينل عناوين فقط، والاختبارات كاملة في قسم الدفعات.','Midterm lectures include relevant questions from both exams. Final lectures show titles only. Open Batch exams to see each exam in full.');
    }
    fragment.append(note);

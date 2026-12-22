@@ -83,6 +83,7 @@ const interfaceCss = fs.readFileSync(path.join(root, "site-interface.css"), "utf
 assert.match(html, /<html lang="en" dir="ltr">/);
 assert.match(interfaceCss, /html\[lang=en\] \.ar[^{]*\{display:none!important/);
 const initialInterface = html.split("<body>")[1].split("</main>")[0]
+  .replace('<p class="prayer-note" lang="ar" dir="rtl">لا تنسوني من دعواتكم الطيبة</p>', "")
   .replace(donationSection, "").replace(siteUpdates, "").replace(languagePicker, "")
   .replace(/<span class="ar">[\s\S]*?<\/span>(?=<span class="en">)/g, "");
 assert.doesNotMatch(initialInterface, /\p{Script=Arabic}/u, "The study interface starts in English");

@@ -276,6 +276,7 @@ html[lang=ar] #workspace .workspace-head:has(.course-icon) h2{text-align:right}
 .fold-body .source-note{font-size:13px;color:var(--muted);margin:0 0 13px}
 .batch-group h3{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:17px;line-height:1.45;color:var(--title)}
 .batch-group h3 svg{color:var(--muted)}
+.community-batches + .community-batches{margin-top:24px}
 .mock-batches{
   --practice:#216d68;
   padding:18px;

@@ -37,7 +37,7 @@ for(const q of c.QUESTION_BANK.filter(q=>q.batchOnly)){
  const key=Array.isArray(q.sourceAnswer)?q.sourceAnswer:q.sourceAnswer?[q.sourceAnswer]:[];
  assert.equal(q.giftReview.policy,'gift-key-first');if(q.giftReview.gradingAnswers.length)assert.deepEqual(plain(q.giftReview.gradingAnswers),plain(key),q.id);else assert.ok(q.giftReview.ungradedReason,q.id);
  for(const image of [...q.images,...q.options.flatMap(o=>o.images||[]),...(q.answerImages||[])])assert.ok(fs.existsSync(path.join(root,image)),`${q.id}: missing image`);
- for(const subject of ['research','radiology','community'])if(q.subjectId===subject)assert.equal(c.questionsForAssessment(subject,'Final').length,0,'Original Final batches leaked into Final lecture practice');
+ for(const subject of ['research','radiology'])if(q.subjectId===subject)assert.equal(c.questionsForAssessment(subject,'Final').length,0,'Original Final batches leaked into Final lecture practice');
 }
 // Native table choices that the paragraph-only Surgery importer skipped.
 const gallstone=Array.from(c.questionsForBatch('surgery','Midterm','437')).find(q=>q.batchSource?.nativeTableChoices);assert.ok(gallstone);assert.equal(gallstone.sourceAnswer,'C');assert.equal(gallstone.options[2].text,'Observation');assert.equal(gallstone.giftReview.gradingAnswers.length,0,'The blank source choice must remain ungraded');
